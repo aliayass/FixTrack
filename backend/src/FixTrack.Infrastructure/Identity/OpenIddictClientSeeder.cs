@@ -25,6 +25,7 @@ public static class OpenIddictClientSeeder
 
             RedirectUris =
         {
+            new Uri("https://oauth.pstmn.io/v1/callback"),
             new Uri("https://oauth.pstmn.io/v1/browser-callback")
         },
 
