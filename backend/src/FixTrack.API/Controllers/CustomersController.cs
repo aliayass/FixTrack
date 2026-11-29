@@ -47,6 +47,7 @@ public class CustomersController : ControllerBase
     }
 
     [HttpPost]
+    [Authorize(Roles = "Admin,Receptionist")]
     public async Task<ActionResult<CustomerResponse>> Create(CreateCustomerRequest request, CancellationToken cancellationToken)
     {
         _logger.LogDebug("Received request to create a new customer.");
@@ -56,6 +57,7 @@ public class CustomersController : ControllerBase
     }
 
     [HttpPut("{customerId:guid}")]
+    [Authorize(Roles = "Admin,Receptionist")]
     public async Task<ActionResult<CustomerResponse>> Update(
         Guid customerId,
         UpdateCustomerRequest request,
@@ -83,6 +85,7 @@ public class CustomersController : ControllerBase
     }
 
     [HttpDelete("{customerId:guid}")]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Delete(Guid customerId, CancellationToken cancellationToken)
     {
         _logger.LogDebug("Received request to delete customer {CustomerId}.", customerId);
