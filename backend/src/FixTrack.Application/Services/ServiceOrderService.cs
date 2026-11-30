@@ -1,0 +1,133 @@
+﻿using FixTrack.Application.DTOs.ServiceOrders;
+using FixTrack.Application.Interfaces.Repositories;
+using FixTrack.Application.Interfaces.Services;
+using FixTrack.Domain.Entities;
+using FixTrack.Domain.Enums;
+using Microsoft.Extensions.Logging;
+
+namespace FixTrack.Application.Services;
+
+public class ServiceOrderService : IServiceOrderService
+{
+    private readonly IServiceOrderRepository _serviceOrderRepository;
+    private readonly ICustomerRepository _customerRepository;
+    private readonly ILogger<ServiceOrderService> _logger;
+
+    public ServiceOrderService(
+        IServiceOrderRepository serviceOrderRepository,
+        ICustomerRepository customerRepository,
+        ILogger<ServiceOrderService> logger)
+    {
+        _serviceOrderRepository = serviceOrderRepository;
+        _customerRepository = customerRepository;
+        _logger = logger;
+    }
+
+    public async Task<ServiceOrderResponse?> CreateAsync(
+        CreateServiceOrderRequest request,
+        Guid createdByUserId,
+        CancellationToken cancellationToken = default)
+    {
+        // 1. Müşteri var mı?
+        var customer = await _customerRepository.GetByIdAsync(
+            request.CustomerId,
+            cancellationToken);
+
+        if (customer is null)
+        {
+            _logger.LogDebug(
+                "Service order could not be created because customer {CustomerId} was not found.",
+                request.CustomerId);
+
+            return null;
+        }
+
+        // 2-3. Servis kaydını oluştur.
+        var serviceOrder = new ServiceOrder
+        {
+            ServiceNumber = GenerateServiceNumber(),
+            CustomerId = request.CustomerId,
+            CreatedByUserId = createdByUserId,
+            DeviceType = request.DeviceType,
+            Brand = request.Brand,
+            Model = request.Model,
+            SerialNumber = request.SerialNumber,
+            PhysicalCondition = request.PhysicalCondition,
+            CustomerComplaint = request.CustomerComplaint,
+            ReceivedAccessories = request.ReceivedAccessories,
+            Status = ServiceStatus.Received
+        };
+
+        // 4. İlk durum geçmişi kaydı.
+        serviceOrder.StatusHistories.Add(new ServiceStatusHistory
+        {
+            ServiceOrderId = serviceOrder.ServiceOrderId,
+            PreviousStatus = null,
+            NewStatus = ServiceStatus.Received,
+            ChangedByUserId = createdByUserId,
+            Note = "Servis kaydı oluşturuldu."
+        });
+
+        // 5. Tek SaveChanges: iki tablo, tek transaction.
+        _serviceOrderRepository.Add(serviceOrder);
+
+        await _serviceOrderRepository.SaveChangesAsync(cancellationToken);
+
+        _logger.LogInformation(
+            "Service order {ServiceOrderId} ({ServiceNumber}) created for customer {CustomerId}.",
+            serviceOrder.ServiceOrderId,
+            serviceOrder.ServiceNumber,
+            serviceOrder.CustomerId);
+
+        return MapToResponse(serviceOrder);
+    }
+
+    public async Task<ServiceOrderResponse?> GetByIdAsync(
+        Guid serviceOrderId,
+        CancellationToken cancellationToken = default)
+    {
+        var serviceOrder = await _serviceOrderRepository.GetByIdAsync(
+            serviceOrderId,
+            cancellationToken);
+
+        if (serviceOrder is null)
+        {
+            _logger.LogDebug(
+                "Service order {ServiceOrderId} was not found.",
+                serviceOrderId);
+
+            return null;
+        }
+
+        return MapToResponse(serviceOrder);
+    }
+
+    private static string GenerateServiceNumber()
+    {
+        // Örnek: SRV-20261130-A1B2C3
+        var datePart = DateTime.UtcNow.ToString("yyyyMMdd");
+        var randomPart = Guid.NewGuid().ToString("N")[..6].ToUpperInvariant();
+
+        return $"SRV-{datePart}-{randomPart}";
+    }
+
+    private static ServiceOrderResponse MapToResponse(ServiceOrder serviceOrder)
+    {
+        return new ServiceOrderResponse
+        {
+            ServiceOrderId = serviceOrder.ServiceOrderId,
+            ServiceNumber = serviceOrder.ServiceNumber,
+            CustomerId = serviceOrder.CustomerId,
+            DeviceType = serviceOrder.DeviceType,
+            Brand = serviceOrder.Brand,
+            Model = serviceOrder.Model,
+            SerialNumber = serviceOrder.SerialNumber,
+            PhysicalCondition = serviceOrder.PhysicalCondition,
+            CustomerComplaint = serviceOrder.CustomerComplaint,
+            ReceivedAccessories = serviceOrder.ReceivedAccessories,
+            Status = serviceOrder.Status.ToString(),
+            ReceivedAt = serviceOrder.ReceivedAt,
+            CreatedByUserId = serviceOrder.CreatedByUserId
+        };
+    }
+}
