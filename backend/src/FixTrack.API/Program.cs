@@ -125,6 +125,7 @@ builder.Services.AddAuthorization();
 // Dependency Injection kayıtları
 builder.Services.AddScoped<ICustomerRepository, CustomerRepository>();
 builder.Services.AddScoped<ICustomerService, CustomerService>();
+builder.Services.AddScoped<IServiceOrderRepository, ServiceOrderRepository>();
 
 var app = builder.Build();
 
