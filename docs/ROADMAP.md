@@ -59,10 +59,10 @@ Bir özellik aşağıdakilerin hepsi sağlandığında "bitti" sayılır:
 
 ### Faz 0: Temizlik ve dokümantasyon
 
-- [ ] Boş `AccountController` dosyasını sil
-- [ ] `AuthorizationController` içindeki kullanılmayan `parameters` değişkenini kaldır
-- [ ] README'yi güncel duruma getir ve Authentication bölümü ekle
-- [ ] Bu yol haritasını repoya ekle
+- [x] Boş `AccountController` dosyasını sil
+- [x] `AuthorizationController` içindeki kullanılmayan `parameters` değişkenini kaldır
+- [x] README'yi güncel duruma getir ve Authentication bölümü ekle
+- [x] Bu yol haritasını repoya ekle
 
 ### Faz 1: Servis yönetimi
 
