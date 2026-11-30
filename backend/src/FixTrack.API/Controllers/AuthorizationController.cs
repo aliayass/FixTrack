@@ -56,22 +56,20 @@ public class AuthorizationController : Controller
                         }));
             }
 
-            // OAuth isteğinin bütün parametrelerini koru.
+            // Login sonrası aynı authorization isteğine geri dönebilmek için
+            // OAuth parametrelerini koru.
             var parameters = Request.HasFormContentType
                 ? Request.Form.ToList()
                 : Request.Query.ToList();
 
             return Challenge(
-    authenticationSchemes: IdentityConstants.ApplicationScheme,
-    properties: new AuthenticationProperties
-    {
-        RedirectUri = Request.PathBase
-            + Request.Path
-            + QueryString.Create(
-                Request.HasFormContentType
-                    ? Request.Form.ToList()
-                    : Request.Query.ToList())
-    });
+                authenticationSchemes: IdentityConstants.ApplicationScheme,
+                properties: new AuthenticationProperties
+                {
+                    RedirectUri = Request.PathBase
+                        + Request.Path
+                        + QueryString.Create(parameters)
+                });
         }
 
         // Cookie üzerinden giriş yapmış kullanıcıyı bul.
