@@ -2,7 +2,7 @@
 
 **FixTrack**, teknik servis ve onarım süreçlerini takip etmek için geliştirilen bir web uygulamasıdır. Projenin amacı; müşteri ve cihaz kayıtlarını, servis emirlerini, teknisyen atamalarını ve servis durum geçmişini tek bir sistem üzerinden yönetebilen, katmanlı mimariye sahip ve ileride genişletilebilecek bir uygulama ortaya çıkarmaktır.
 
-Proje şu anda geliştirme aşamasındadır. Backend altyapısı ve müşteri yönetiminin uygulama katmanı hazırlanmıştır. HTTP endpoint'leri, arayüz ve kimlik doğrulama gibi sonraki modüller geliştirme planındadır.
+Proje şu anda geliştirme aşamasındadır. Katmanlı backend altyapısı, Customer CRUD API'si ve OAuth 2.0 tabanlı kimlik doğrulama ile rol bazlı yetkilendirme tamamlanmıştır. Sıradaki adım servis emri yönetimidir.
 
 ## İçindekiler
 
@@ -15,6 +15,7 @@ Proje şu anda geliştirme aşamasındadır. Backend altyapısı ve müşteri y�
 - [Geliştirme Yol Haritası](#geliştirme-yol-haritası)
 - [Yerel Geliştirme Ortamı](#yerel-geliştirme-ortamı)
 - [Veritabanı ve Migration İşlemleri](#veritabanı-ve-migration-işlemleri)
+- [Kimlik Doğrulama](#kimlik-doğrulama)
 - [Güvenlik ve Yapılandırma](#güvenlik-ve-yapılandırma)
 - [Test ve Derleme](#test-ve-derleme)
 - [Git İş Akışı](#git-iş-akışı)
@@ -87,6 +88,9 @@ Aşağıdaki özellikler ürünün hedeflenen davranışlarını gösterir. Tama
 - **.NET 10 / ASP.NET Core Web API** – HTTP API ve uygulama altyapısı.
 - **Entity Framework Core 10** – ORM ve veritabanı işlemleri.
 - **Npgsql** – PostgreSQL için EF Core sağlayıcısı.
+- **ASP.NET Core Identity** – Kullanıcı, parola ve rol yönetimi.
+- **OpenIddict** – OAuth 2.0 / OpenID Connect sunucusu ve token doğrulama.
+- **Swagger (Swashbuckle)** – Development ortamında API dokümantasyonu ve test arayüzü.
 - **xUnit** – Test projesinde kullanılan test altyapısı; kapsamlı testler geliştirme planındadır.
 
 ### Veritabanı ve araçlar
@@ -228,8 +232,16 @@ Bu bölüm, repodaki mevcut geliştirme durumunu özetler.
 - [x] `CustomerService` içerisinde oluşturma, listeleme, ID ile getirme, güncelleme ve silme akışları yazıldı.
 - [x] Entity ile response DTO arasındaki dönüşüm eklendi.
 - [x] Repository ve Service için Dependency Injection kayıtları eklendi.
+- [x] `CustomersController` ile `GET`, `POST`, `PUT`, `DELETE` endpoint'leri eklendi.
+- [x] Swagger UI üzerinden endpoint'ler test edilebilir hale getirildi (Development).
 
-**Önemli:** Customer servis ve repository altyapısı hazırlanmış olsa da bu işlemleri HTTP üzerinden sunan `CustomersController` ve çalışan müşteri endpoint'leri henüz tamamlanmış değildir. Bu nedenle Customer CRUD, henüz uçtan uca tamamlanmış bir API özelliği olarak değerlendirilmemelidir.
+### Kimlik Doğrulama ve Yetkilendirme
+
+- [x] ASP.NET Core Identity ile kullanıcı ve rol yönetimi (Admin, Receptionist, Technician).
+- [x] Razor Pages login sayfası ve cookie oturumu.
+- [x] OpenIddict ile Authorization Code + PKCE akışı, access ve refresh token.
+- [x] API, Bearer token ile korunuyor (token yoksa 401).
+- [x] Customer endpoint'lerinde rol bazlı yetkilendirme (yetki yoksa 403).
 
 ### Proje ve Geliştirme Araçları
 
@@ -240,64 +252,7 @@ Bu bölüm, repodaki mevcut geliştirme durumunu özetler.
 
 ## Geliştirme Yol Haritası
 
-Aşağıdaki sıra mevcut geliştirme planını gösterir; ihtiyaçlara göre güncellenebilir.
-
-### 1. Customer API'yi Tamamlama
-
-- [ ] Dependency Injection kayıtlarını ve API başlangıç yapılandırmasını doğrulama.
-- [ ] `CustomersController` oluşturma.
-- [ ] `POST`, `GET`, `PUT` ve `DELETE` endpoint'lerini ekleme.
-- [ ] Doğru HTTP durum kodlarını ve hata yanıtlarını döndürme.
-- [ ] OpenAPI üzerinden endpoint'leri deneme.
-- [ ] Customer işlemleri için unit ve integration testleri yazma.
-
-### 2. Servis Emri Yönetimi
-
-- [ ] Servis emri DTO'larını ve interface'lerini oluşturma.
-- [ ] Servis emri repository ve service katmanlarını geliştirme.
-- [ ] Servis emri oluşturma, listeleme, detay, güncelleme ve gerekli durumlarda iptal akışlarını ekleme.
-- [ ] Müşteri-servis emri ilişkisini API üzerinden kullanıma açma.
-- [ ] İş kurallarını ve validasyonları test etme.
-
-### 3. Teknisyen Atama ve Durum Geçmişi
-
-- [ ] Kullanıcı/teknisyen modelini ve gerekli ilişkileri tasarlama.
-- [ ] Servis emrine teknisyen atama ve atamayı sonlandırma akışlarını ekleme.
-- [ ] Atama geçmişini koruma.
-- [ ] Servis durumu değiştirme ve `ServiceStatusHistory` kaydı oluşturma.
-- [ ] Birden fazla veritabanı işlemi gerektiren senaryolarda transaction davranışını ele alma.
-
-### 4. Kimlik Doğrulama ve Yetkilendirme
-
-- [ ] ASP.NET Core Identity veya uygun kimlik doğrulama çözümünü entegre etme.
-- [ ] Kullanıcı ve rol yönetimini ekleme.
-- [ ] Yönetici ve teknisyen gibi roller için yetkilendirme kuralları yazma.
-- [ ] Kullanıcı kimliklerini servis kayıtları ve geçmiş tablolarıyla ilişkilendirme.
-
-### 5. Kalite ve Bakım Kolaylığı
-
-- [ ] Merkezi hata yönetimi ekleme.
-- [ ] Logging ve gerekli gözlemlenebilirlik altyapısını ekleme.
-- [ ] DTO ve domain validasyonlarını netleştirme.
-- [ ] Liste endpoint'lerine sayfalama, filtreleme ve sıralama ekleme.
-- [ ] Unit ve integration test kapsamını artırma.
-- [ ] API dokümantasyonunu geliştirme.
-
-### 6. Frontend
-
-- [ ] React, TypeScript ve Vite ile frontend projesini oluşturma.
-- [ ] API istemcisi ve hata yönetimini hazırlama.
-- [ ] Giriş ve rol bazlı ekranları geliştirme.
-- [ ] Müşteri ve servis emri ekranlarını oluşturma.
-- [ ] Teknisyen atama ve servis geçmişi ekranlarını ekleme.
-
-### 7. Yayınlama ve Teslim
-
-- [ ] API ve frontend için Docker yapılandırmasını tamamlama.
-- [ ] Geliştirme ve production yapılandırmalarını ayırma.
-- [ ] CI sürecinde build ve test adımlarını çalıştırma.
-- [ ] Uygulamayı bir ortama yayınlama.
-- [ ] Kurulum, kullanım ve mimari dokümantasyonunu güncel tutma.
+Detaylı yol haritası, fazlar ve geliştirme akışı (issue → branch → PR → merge) için: [docs/ROADMAP.md](docs/ROADMAP.md)
 
 ## Yerel Geliştirme Ortamı
 
@@ -377,7 +332,7 @@ Bu komut mevcut migration'ları PostgreSQL veritabanına uygular.
 dotnet run --project .\backend\src\FixTrack.API\FixTrack.API.csproj
 ```
 
-API'nin yerel adresi kullanılan launch profile'a göre terminalde gösterilir. OpenAPI doküman eşlemesi Development ortamında yapılandırılmıştır. Henüz Customer controller endpoint'leri tamamlanmadığı için müşteri CRUD işlemlerinin kullanılabilir olduğunu varsaymayın.
+API'nin yerel adresi kullanılan launch profile'a göre terminalde gösterilir. Development ortamında Swagger UI `/swagger` adresinden açılır. Customer endpoint'leri Bearer token gerektirir; token almak için [Kimlik Doğrulama](#kimlik-doğrulama) bölümüne bakın.
 
 ## Veritabanı ve Migration İşlemleri
 
@@ -402,6 +357,47 @@ docker compose down
 ```
 
 Bu komut named volume içindeki PostgreSQL verisini korur. **`docker compose down -v` komutu volume'u ve içindeki verileri siler.** Geliştirme verilerini kaybetmek istemiyorsanız `-v` kullanmayın.
+
+## Kimlik Doğrulama
+
+FixTrack, OAuth 2.0 / OpenID Connect için **OpenIddict**, kullanıcı ve rol yönetimi için **ASP.NET Core Identity** kullanır.
+
+| Endpoint | Görev |
+|---|---|
+| `/Account/Login` | Kullanıcı girişi (cookie oturumu) |
+| `/connect/authorize` | Authorization Code üretir |
+| `/connect/token` | Access ve refresh token üretir |
+
+- Akış: Authorization Code + PKCE
+- Access token: 15 dakika, refresh token: 14 gün
+- API istekleri `Authorization: Bearer <access_token>` header'ı ile yapılır
+- Web oturumu (cookie) ile API erişimi (Bearer token) ayrı authentication şemalarıyla yönetilir
+
+### Postman ile token alma (Development)
+
+| Alan | Değer |
+|---|---|
+| Grant type | Authorization Code (With PKCE) |
+| Authorize using browser | İşaretli |
+| Callback URL | Postman tarafından otomatik doldurulur (`https://oauth.pstmn.io/v1/callback`) |
+| Auth URL | `https://localhost:7157/connect/authorize` |
+| Access Token URL | `https://localhost:7157/connect/token` |
+| Client ID | `fixtrack-postman` |
+| Client Secret | Boş (public client) |
+| Client Authentication | Send client credentials in body |
+| Scope | `openid profile roles offline_access` |
+
+Başlangıç Admin hesabı, User Secrets'taki `BootstrapAdmin:Email` ve `BootstrapAdmin:Password` değerleriyle Development ortamında otomatik oluşturulur.
+
+### Roller ve Customer API yetkileri
+
+| İşlem | Admin | Receptionist | Technician |
+|---|---|---|---|
+| Listeleme / detay | ✅ | ✅ | ✅ |
+| Oluşturma / güncelleme | ✅ | ✅ | ❌ |
+| Silme | ✅ | ❌ | ❌ |
+
+Token yoksa veya geçersizse API `401 Unauthorized`, token geçerli ama rol yetersizse `403 Forbidden` döner.
 
 ## Güvenlik ve Yapılandırma
 
@@ -430,7 +426,9 @@ Test projesi oluşturulmuştur; ancak kapsamlı unit ve integration testleri hen
 
 ## Git İş Akışı
 
-Geliştirme sırasında her anlamlı özellik veya düzeltme ayrı commit olarak kaydedilir. Önerilen commit türleri:
+Her özellik veya düzeltme GitHub issue'su ile başlar, ayrı bir branch'te (`feature/...`, `fix/...`, `chore/...`) geliştirilir ve Pull Request ile `main`'e birleştirilir. Ayrıntılar: [docs/ROADMAP.md](docs/ROADMAP.md).
+
+Önerilen commit türleri:
 
 | Prefix | Kullanım |
 |---|---|
@@ -444,12 +442,17 @@ Geliştirme sırasında her anlamlı özellik veya düzeltme ayrı commit olarak
 Örnek akış:
 
 ```bash
+git switch main
+git pull
+git switch -c feature/ornek-ozellik
+# ... geliştirme ...
 git status
 git diff
-git add .
+git add <dosyalar>
 git diff --cached
-git commit -m "feat: add customer endpoints"
-git push
+git commit -m "feat: add example feature"
+git push -u origin feature/ornek-ozellik
+# GitHub'da Pull Request aç → review → Squash and merge
 ```
 
 Commit öncesinde özellikle `.env`, connection string, parola ve token gibi gizli bilgilerin stage edilmediği kontrol edilmelidir.
