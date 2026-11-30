@@ -35,10 +35,6 @@ public class ServiceOrderService : IServiceOrderService
 
         if (customer is null)
         {
-            _logger.LogDebug(
-                "Service order could not be created because customer {CustomerId} was not found.",
-                request.CustomerId);
-
             return null;
         }
 
