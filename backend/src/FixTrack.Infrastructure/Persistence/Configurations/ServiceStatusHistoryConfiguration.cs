@@ -10,6 +10,8 @@ public class ServiceStatusHistoryConfiguration
     public void Configure(EntityTypeBuilder<ServiceStatusHistory> builder)
     {
         builder.HasKey(x => x.HistoryId);
+        builder.Property(x => x.HistoryId)
+            .ValueGeneratedNever();
 
         builder.HasOne(x => x.ServiceOrder)
             .WithMany(x => x.StatusHistories)

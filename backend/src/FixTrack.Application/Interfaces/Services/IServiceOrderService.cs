@@ -17,4 +17,10 @@ public interface IServiceOrderService
     Task<IReadOnlyList<ServiceOrderListItemResponse>> GetAllAsync(
         ServiceStatus? status,
         CancellationToken cancellationToken = default);
+
+    Task<ServiceOrderResponse?> ChangeStatusAsync(
+    Guid serviceOrderId,
+    ChangeServiceStatusRequest request,
+    Guid changedByUserId,
+    CancellationToken cancellationToken = default);
 }

@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using OpenIddict.Validation.AspNetCore;
 using static OpenIddict.Abstractions.OpenIddictConstants;
+using FixTrack.Domain.Exceptions;
 
 namespace FixTrack.API.Controllers;
 
@@ -65,9 +66,7 @@ public class ServiceOrdersController : ControllerBase
         CancellationToken cancellationToken)
     {
         // Kullanıcı kimliği istemciden değil, doğrulanmış token'dan alınır.
-        var subject = User.FindFirst(Claims.Subject)?.Value;
-
-        if (!Guid.TryParse(subject, out var currentUserId))
+        if (!TryGetCurrentUserId(out var currentUserId))
         {
             _logger.LogWarning("Access token does not contain a valid subject claim.");
             return Unauthorized();
@@ -91,5 +90,45 @@ public class ServiceOrdersController : ControllerBase
             nameof(GetById),
             new { serviceOrderId = createdServiceOrder.ServiceOrderId },
             createdServiceOrder);
+    }
+
+    [HttpPatch("{serviceOrderId:guid}/status")]
+    public async Task<ActionResult<ServiceOrderResponse>> ChangeStatus(
+        Guid serviceOrderId,
+        ChangeServiceStatusRequest request,
+        CancellationToken cancellationToken)
+    {
+        if (!TryGetCurrentUserId(out var currentUserId))
+        {
+            _logger.LogWarning("Access token does not contain a valid subject claim.");
+            return Unauthorized();
+        }
+
+        try
+        {
+            var updatedServiceOrder = await _serviceOrderService.ChangeStatusAsync(
+                serviceOrderId,
+                request,
+                currentUserId,
+                cancellationToken);
+
+            if (updatedServiceOrder is null)
+            {
+                return NotFound();
+            }
+
+            return Ok(updatedServiceOrder);
+        }
+        catch (InvalidStatusTransitionException exception)
+        {
+            return Conflict(exception.Message);
+        }
+    }
+
+    private bool TryGetCurrentUserId(out Guid userId)
+    {
+        var subject = User.FindFirst(Claims.Subject)?.Value;
+
+        return Guid.TryParse(subject, out userId);
     }
 }
