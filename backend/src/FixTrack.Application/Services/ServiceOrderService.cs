@@ -111,6 +111,40 @@ public class ServiceOrderService : IServiceOrderService
             .ToList();
     }
 
+    public async Task<ServiceOrderResponse?> ChangeStatusAsync(
+    Guid serviceOrderId,
+    ChangeServiceStatusRequest request,
+    Guid changedByUserId,
+    CancellationToken cancellationToken = default)
+    {
+        var serviceOrder = await _serviceOrderRepository.GetByIdAsync(
+            serviceOrderId,
+            cancellationToken);
+
+        if (serviceOrder is null)
+        {
+            return null;
+        }
+
+        var previousStatus = serviceOrder.Status;
+
+        serviceOrder.ChangeStatus(
+            request.NewStatus!.Value,
+            changedByUserId,
+            request.Note);
+
+        await _serviceOrderRepository.SaveChangesAsync(cancellationToken);
+
+        _logger.LogInformation(
+            "Service order {ServiceOrderId} status changed from {PreviousStatus} to {NewStatus} by {UserId}.",
+            serviceOrder.ServiceOrderId,
+            previousStatus,
+            serviceOrder.Status,
+            changedByUserId);
+
+        return MapToResponse(serviceOrder);
+    }
+
     private static string GenerateServiceNumber()
     {
         // Örnek: SRV-20261130-A1B2C3
