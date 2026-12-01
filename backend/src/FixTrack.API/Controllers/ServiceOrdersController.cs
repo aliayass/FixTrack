@@ -94,9 +94,9 @@ public class ServiceOrdersController : ControllerBase
 
     [HttpPatch("{serviceOrderId:guid}/status")]
     public async Task<ActionResult<ServiceOrderResponse>> ChangeStatus(
-    Guid serviceOrderId,
-    ChangeServiceStatusRequest request,
-    CancellationToken cancellationToken)
+        Guid serviceOrderId,
+        ChangeServiceStatusRequest request,
+        CancellationToken cancellationToken)
     {
         if (!TryGetCurrentUserId(out var currentUserId))
         {
@@ -124,6 +124,7 @@ public class ServiceOrdersController : ControllerBase
             return Conflict(exception.Message);
         }
     }
+
     private bool TryGetCurrentUserId(out Guid userId)
     {
         var subject = User.FindFirst(Claims.Subject)?.Value;

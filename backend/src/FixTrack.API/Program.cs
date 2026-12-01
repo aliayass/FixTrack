@@ -14,7 +14,7 @@ var builder = WebApplication.CreateBuilder(args);
 // Controller kayıtları
 builder.Services.AddControllers()
     .AddJsonOptions(options =>
-               options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter(allowIntegerValues: false)));
+        options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter(allowIntegerValues: false)));
 
 // Razor Pages kayıtları
 builder.Services.AddRazorPages();
