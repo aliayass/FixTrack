@@ -1,4 +1,5 @@
 ﻿using FixTrack.Application.DTOs.ServiceOrders;
+using FixTrack.Domain.Enums;
 
 namespace FixTrack.Application.Interfaces.Services;
 
@@ -12,4 +13,8 @@ public interface IServiceOrderService
     Task<ServiceOrderResponse?> GetByIdAsync(
         Guid serviceOrderId,
         CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<ServiceOrderListItemResponse>> GetAllAsync(
+    ServiceStatus? status,
+    CancellationToken cancellationToken = default);
 }
