@@ -43,6 +43,7 @@ public class ServiceOrderService : IServiceOrderService
         {
             ServiceNumber = GenerateServiceNumber(),
             CustomerId = request.CustomerId,
+            Customer = customer,
             CreatedByUserId = createdByUserId,
             DeviceType = request.DeviceType,
             Brand = request.Brand,
@@ -98,6 +99,19 @@ public class ServiceOrderService : IServiceOrderService
         return MapToResponse(serviceOrder);
     }
 
+    public async Task<IReadOnlyList<ServiceOrderListItemResponse>> GetAllAsync(
+        ServiceStatus? status,
+        CancellationToken cancellationToken = default)
+    {
+        var serviceOrders = await _serviceOrderRepository.GetAllAsync(
+            status,
+            cancellationToken);
+
+        return serviceOrders
+            .Select(MapToListItem)
+            .ToList();
+    }
+
     private static string GenerateServiceNumber()
     {
         // Örnek: SRV-20261130-A1B2C3
@@ -114,6 +128,8 @@ public class ServiceOrderService : IServiceOrderService
             ServiceOrderId = serviceOrder.ServiceOrderId,
             ServiceNumber = serviceOrder.ServiceNumber,
             CustomerId = serviceOrder.CustomerId,
+            CustomerFullName = serviceOrder.Customer.FullName,
+            CustomerPhoneNumber = serviceOrder.Customer.PhoneNumber,
             DeviceType = serviceOrder.DeviceType,
             Brand = serviceOrder.Brand,
             Model = serviceOrder.Model,
@@ -123,7 +139,32 @@ public class ServiceOrderService : IServiceOrderService
             ReceivedAccessories = serviceOrder.ReceivedAccessories,
             Status = serviceOrder.Status.ToString(),
             ReceivedAt = serviceOrder.ReceivedAt,
-            CreatedByUserId = serviceOrder.CreatedByUserId
+            CreatedByUserId = serviceOrder.CreatedByUserId,
+            StatusHistories = serviceOrder.StatusHistories
+                .Select(h => new ServiceStatusHistoryResponse
+                {
+                    PreviousStatus = h.PreviousStatus?.ToString(),
+                    NewStatus = h.NewStatus.ToString(),
+                    ChangedByUserId = h.ChangedByUserId,
+                    ChangedAt = h.ChangedAt,
+                    Note = h.Note
+                })
+                .ToList()
+        };
+    }
+
+    private static ServiceOrderListItemResponse MapToListItem(ServiceOrder serviceOrder)
+    {
+        return new ServiceOrderListItemResponse
+        {
+            ServiceOrderId = serviceOrder.ServiceOrderId,
+            ServiceNumber = serviceOrder.ServiceNumber,
+            CustomerFullName = serviceOrder.Customer.FullName,
+            DeviceType = serviceOrder.DeviceType,
+            Brand = serviceOrder.Brand,
+            Model = serviceOrder.Model,
+            Status = serviceOrder.Status.ToString(),
+            ReceivedAt = serviceOrder.ReceivedAt
         };
     }
 }

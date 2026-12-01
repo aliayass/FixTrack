@@ -2,7 +2,7 @@
 
 **FixTrack**, teknik servis ve onarım süreçlerini takip etmek için geliştirilen bir web uygulamasıdır. Projenin amacı; müşteri ve cihaz kayıtlarını, servis emirlerini, teknisyen atamalarını ve servis durum geçmişini tek bir sistem üzerinden yönetebilen, katmanlı mimariye sahip ve ileride genişletilebilecek bir uygulama ortaya çıkarmaktır.
 
-Proje şu anda geliştirme aşamasındadır. Katmanlı backend altyapısı, Customer CRUD API'si ve OAuth 2.0 tabanlı kimlik doğrulama ile rol bazlı yetkilendirme tamamlanmıştır. Sıradaki adım servis emri yönetimidir.
+Proje şu anda geliştirme aşamasındadır. Katmanlı backend altyapısı, Customer CRUD API'si, OAuth 2.0 tabanlı kimlik doğrulama ile rol bazlı yetkilendirme servis emri oluşturma, listeleme ve detay tamamlanmıştır. Sıradaki adım servis durumunun değiştirilmesidir.
 
 ## İçindekiler
 
@@ -235,6 +235,18 @@ Bu bölüm, repodaki mevcut geliştirme durumunu özetler.
 - [x] `CustomersController` ile `GET`, `POST`, `PUT`, `DELETE` endpoint'leri eklendi.
 - [x] Swagger UI üzerinden endpoint'ler test edilebilir hale getirildi (Development).
 
+### Servis Emri Uygulama Altyapısı
+
+- [x] `CreateServiceOrderRequest`, `ServiceOrderResponse`, `ServiceOrderListItemResponse` ve `ServiceStatusHistoryResponse` DTO'ları oluşturuldu.
+- [x] `IServiceOrderRepository` / `ServiceOrderRepository` eklendi.
+- [x] `IServiceOrderService` / `ServiceOrderService` eklendi.
+- [x] Servis emri `Received` durumuyla oluşturulur; ilk durum geçmişi aynı transaction'da kaydedilir.
+- [x] Servis numarası `SRV-{yyyyMMdd}-{6 karakter}` formatında üretilir.
+- [x] Oluşturan kullanıcı, access token'daki `sub` claim'inden alınır.
+- [x] Servis listesi en yeni kayıt önce döner; `?status=` ile durum filtresi uygulanabilir (geçersiz değer 400).
+- [x] Servis detayı müşteri bilgisi ve durum geçmişiyle birlikte döner (`Include`).
+- [x] `ServiceOrdersController` ile `GET`, `GET {id}` ve `POST` endpoint'leri eklendi.
+
 ### Kimlik Doğrulama ve Yetkilendirme
 
 - [x] ASP.NET Core Identity ile kullanıcı ve rol yönetimi (Admin, Receptionist, Technician).
@@ -396,6 +408,13 @@ Başlangıç Admin hesabı, User Secrets'taki `BootstrapAdmin:Email` ve `Bootstr
 | Listeleme / detay | ✅ | ✅ | ✅ |
 | Oluşturma / güncelleme | ✅ | ✅ | ❌ |
 | Silme | ✅ | ❌ | ❌ |
+
+### Roller ve ServiceOrder API yetkileri
+
+| İşlem | Admin | Receptionist | Technician |
+|---|---|---|---|
+| Listeleme / detay | ✅ | ✅ | ✅ |
+| Oluşturma | ✅ | ✅ | ❌ |
 
 Token yoksa veya geçersizse API `401 Unauthorized`, token geçerli ama rol yetersizse `403 Forbidden` döner.
 

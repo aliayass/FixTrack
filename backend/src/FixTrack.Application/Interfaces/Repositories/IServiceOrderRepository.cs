@@ -1,4 +1,5 @@
 ﻿using FixTrack.Domain.Entities;
+using FixTrack.Domain.Enums;
 
 namespace FixTrack.Application.Interfaces.Repositories;
 
@@ -6,6 +7,10 @@ public interface IServiceOrderRepository
 {
     Task<ServiceOrder?> GetByIdAsync(
         Guid serviceOrderId,
+        CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<ServiceOrder>> GetAllAsync(
+        ServiceStatus? status,
         CancellationToken cancellationToken = default);
 
     void Add(ServiceOrder serviceOrder);

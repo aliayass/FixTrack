@@ -7,6 +7,9 @@ public class ServiceOrderResponse
     public string ServiceNumber { get; set; } = string.Empty;
 
     public Guid CustomerId { get; set; }
+    public string CustomerFullName { get; set; } = string.Empty;
+
+    public string CustomerPhoneNumber { get; set; } = string.Empty;
 
     public string DeviceType { get; set; } = string.Empty;
 
@@ -27,4 +30,5 @@ public class ServiceOrderResponse
     public DateTime ReceivedAt { get; set; }
 
     public Guid CreatedByUserId { get; set; }
+    public List<ServiceStatusHistoryResponse> StatusHistories { get; set; } = new();
 }
