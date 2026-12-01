@@ -14,7 +14,8 @@ Bu belge FixTrack'in geliştirme sırasını ve her özellikte izlenen çalışm
 | Bearer token ile korunan API (401) | ✅ |
 | Rol bazlı yetkilendirme (403) | ✅ |
 | Servis kaydı oluşturma | ✅ |
-| Servis listeleme ve detay | ⏳ Devam ediyor |
+| Servis listeleme ve detay | ✅ |
+| Servis durumu değiştirme | ⏳ Sıradaki |
 
 ---
 
@@ -72,7 +73,7 @@ Her madde ayrı issue, branch ve PR olarak ilerler.
 | # | Özellik | Ana öğrenme konusu | Durum |
 |---|---|---|---|
 | 1.1 | Servis kaydı oluşturma (+ ilk durum geçmişi) | İlişkili entity'ler, iki tabloya birlikte kayıt | ✅ |
-| 1.2 | Servis listeleme ve detay | `Include`, DTO mapping, filtreleme | ⏳ |
+| 1.2 | Servis listeleme ve detay | `Include`, DTO mapping, filtreleme | ✅ |
 | 1.3 | Servis durumu değiştirme (+ geçmiş kaydı) | Durum geçiş kuralları | |
 | 1.4 | Teknisyene atama | Tek aktif atama kuralı, unique index | |
 | 1.5 | Teknisyenin kendisine atanan servisleri görmesi | Token'dan kullanıcı kimliği okuma | |
