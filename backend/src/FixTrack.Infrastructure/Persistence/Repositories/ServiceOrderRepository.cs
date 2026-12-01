@@ -26,7 +26,6 @@ public class ServiceOrderRepository : IServiceOrderRepository
                 cancellationToken);
     }
 
-
     public void Add(ServiceOrder serviceOrder)
     {
         _context.ServiceOrders.Add(serviceOrder);
