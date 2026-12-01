@@ -1,4 +1,5 @@
 ﻿using FixTrack.Domain.Enums;
+using FixTrack.Domain.Exceptions;
 
 namespace FixTrack.Domain.Entities;
 
@@ -33,8 +34,8 @@ public class ServiceOrder
     public ApprovalDecision ApprovalDecision { get; set; }
         = ApprovalDecision.NotRequested;
 
-    public ServiceStatus Status { get; set; }
-        = ServiceStatus.Received;
+    public ServiceStatus Status { get; private set; }
+    = ServiceStatus.Received;
 
     public DateTime ReceivedAt { get; private set; }
         = DateTime.UtcNow;
@@ -47,4 +48,44 @@ public class ServiceOrder
     = new List<ServiceOrderAssignment>();
     public ICollection<ServiceStatusHistory> StatusHistories { get; set; }
     = new List<ServiceStatusHistory>();
+
+    private static readonly Dictionary<ServiceStatus, ServiceStatus[]> AllowedTransitions = new()
+    {
+        [ServiceStatus.Received] = [ServiceStatus.Diagnosed, ServiceStatus.Canceled],
+        [ServiceStatus.Diagnosed] = [ServiceStatus.WaitingForApproval, ServiceStatus.Repairing, ServiceStatus.Canceled],
+        [ServiceStatus.WaitingForApproval] = [ServiceStatus.Repairing, ServiceStatus.Canceled],
+        [ServiceStatus.Repairing] = [ServiceStatus.ReadyForPickup, ServiceStatus.Canceled],
+        [ServiceStatus.ReadyForPickup] = [ServiceStatus.Delivered, ServiceStatus.Canceled],
+        [ServiceStatus.Delivered] = [],
+        [ServiceStatus.Canceled] = []
+    };
+
+    public bool CanChangeStatusTo(ServiceStatus newStatus)
+    {
+        return AllowedTransitions[Status].Contains(newStatus);
+    }
+
+    public void ChangeStatus(ServiceStatus newStatus, Guid changedByUserId, string? note)
+    {
+        if (!CanChangeStatusTo(newStatus))
+        {
+            throw new InvalidStatusTransitionException(Status, newStatus);
+        }
+
+        StatusHistories.Add(new ServiceStatusHistory
+        {
+            ServiceOrderId = ServiceOrderId,
+            PreviousStatus = Status,
+            NewStatus = newStatus,
+            ChangedByUserId = changedByUserId,
+            Note = note
+        });
+
+        Status = newStatus;
+
+        if (newStatus == ServiceStatus.Delivered)
+        {
+            DeliveredAt = DateTime.UtcNow;
+        }
+    }
 }

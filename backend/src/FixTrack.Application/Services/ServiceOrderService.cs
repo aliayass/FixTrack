@@ -51,9 +51,8 @@ public class ServiceOrderService : IServiceOrderService
             SerialNumber = request.SerialNumber,
             PhysicalCondition = request.PhysicalCondition,
             CustomerComplaint = request.CustomerComplaint,
-            ReceivedAccessories = request.ReceivedAccessories,
-            Status = ServiceStatus.Received
-        };
+            ReceivedAccessories = request.ReceivedAccessories
+            };
 
         // 4. İlk durum geçmişi kaydı.
         serviceOrder.StatusHistories.Add(new ServiceStatusHistory
