@@ -15,8 +15,8 @@ public class ServiceOrderRepository : IServiceOrderRepository
     }
 
     public async Task<ServiceOrder?> GetByIdAsync(
-    Guid serviceOrderId,
-    CancellationToken cancellationToken = default)
+        Guid serviceOrderId,
+        CancellationToken cancellationToken = default)
     {
         return await _context.ServiceOrders
             .Include(x => x.Customer)
@@ -38,8 +38,8 @@ public class ServiceOrderRepository : IServiceOrderRepository
     }
 
     public async Task<IReadOnlyList<ServiceOrder>> GetAllAsync(
-    ServiceStatus? status,
-    CancellationToken cancellationToken = default)
+        ServiceStatus? status,
+        CancellationToken cancellationToken = default)
     {
         var query = _context.ServiceOrders
             .AsNoTracking()

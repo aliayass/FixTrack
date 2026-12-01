@@ -10,8 +10,8 @@ public interface IServiceOrderRepository
         CancellationToken cancellationToken = default);
 
     Task<IReadOnlyList<ServiceOrder>> GetAllAsync(
-    ServiceStatus? status,
-    CancellationToken cancellationToken = default);
+        ServiceStatus? status,
+        CancellationToken cancellationToken = default);
 
     void Add(ServiceOrder serviceOrder);
 

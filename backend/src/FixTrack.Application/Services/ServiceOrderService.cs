@@ -98,9 +98,10 @@ public class ServiceOrderService : IServiceOrderService
 
         return MapToResponse(serviceOrder);
     }
+
     public async Task<IReadOnlyList<ServiceOrderListItemResponse>> GetAllAsync(
-    ServiceStatus? status,
-    CancellationToken cancellationToken = default)
+        ServiceStatus? status,
+        CancellationToken cancellationToken = default)
     {
         var serviceOrders = await _serviceOrderRepository.GetAllAsync(
             status,
@@ -110,6 +111,7 @@ public class ServiceOrderService : IServiceOrderService
             .Select(MapToListItem)
             .ToList();
     }
+
     private static string GenerateServiceNumber()
     {
         // Örnek: SRV-20261130-A1B2C3
