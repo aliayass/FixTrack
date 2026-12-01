@@ -166,7 +166,6 @@ namespace FixTrack.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("FixTrack.Domain.Entities.ServiceStatusHistory", b =>
                 {
                     b.Property<Guid>("HistoryId")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("ChangedAt")
