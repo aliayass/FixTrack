@@ -1,5 +1,6 @@
 ﻿using FixTrack.Application.DTOs.ServiceOrders;
 using FixTrack.Application.Interfaces.Services;
+using FixTrack.Domain.Enums;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using OpenIddict.Validation.AspNetCore;
@@ -21,6 +22,23 @@ public class ServiceOrdersController : ControllerBase
     {
         _serviceOrderService = serviceOrderService;
         _logger = logger;
+    }
+
+    [HttpGet]
+    public async Task<ActionResult<IReadOnlyList<ServiceOrderListItemResponse>>> GetAll(
+    [FromQuery] ServiceStatus? status,
+    CancellationToken cancellationToken)
+    {
+        if (status.HasValue && !Enum.IsDefined(status.Value))
+        {
+            return BadRequest($"Invalid status value: {(int)status.Value}.");
+        }
+
+        var serviceOrders = await _serviceOrderService.GetAllAsync(
+            status,
+            cancellationToken);
+
+        return Ok(serviceOrders);
     }
 
     [HttpGet("{serviceOrderId:guid}")]
