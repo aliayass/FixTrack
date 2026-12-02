@@ -181,3 +181,10 @@ Bu belge projede alınan önemli gereksinim ve mimari kararlarını kısaca kayd
 - **Neden:** Testler üretimdekiyle aynı veritabanı motorunda, aynı middleware zinciri (yetkilendirme, ProblemDetails, model doğrulama) üzerinden çalışır. Unit testler ayrı projede kaldığı için Docker gerektirmeden hızlı çalışmaya devam eder.
 - **Sınır:** OAuth/OpenIddict token üretimi ve doğrulaması bu testlerin kapsamında değildir.
 - **Nerede:** `backend/tests/FixTrack.IntegrationTests/Infrastructure` (`FixTrackApiFactory`, `TestAuthHandler`, `ApiCollection`).
+
+### K-26: GitHub Actions ile CI, Docker'dan önce
+
+- **Karar:** Her PR'da ve `main`'e her push'ta GitHub Actions, `ubuntu-latest` üzerinde restore → build (Release) → test çalıştırır. Integration testleri de CI'da çalışır (runner'da Docker hazır gelir; Testcontainers PostgreSQL'i orada başlatır). CI, Faz 4'te Dockerfile'dan önce yapıldı.
+- **Alternatifler:** Azure DevOps, Jenkins vb.: ek hesap/sunucu gerektirir; repo zaten GitHub'da.
+- **Neden:** "Benim makinemde çalışıyor" sorununu ve testlerin çalıştırılmasının unutulmasını önler; kırık kod `main`'e girmeden PR ekranında görünür. Tek bir YAML dosyasıyla anında fayda sağlar.
+- **Nerede:** `.github/workflows/ci.yml`; README'deki CI rozeti.

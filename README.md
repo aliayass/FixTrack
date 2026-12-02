@@ -1,8 +1,10 @@
 # FixTrack
 
+[![CI](https://github.com/aliayass/FixTrack/actions/workflows/ci.yml/badge.svg)](https://github.com/aliayass/FixTrack/actions/workflows/ci.yml)
+
 **FixTrack**, teknik servis ve onarım süreçlerini takip etmek için geliştirilen bir web uygulamasıdır. Projenin amacı; müşteri ve cihaz kayıtlarını, servis emirlerini, teknisyen atamalarını ve servis durum geçmişini tek bir sistem üzerinden yönetebilen, katmanlı mimariye sahip ve ileride genişletilebilecek bir uygulama ortaya çıkarmaktır.
 
-Proje şu anda geliştirme aşamasındadır. Katmanlı backend altyapısı, Customer CRUD API'si, OAuth 2.0 tabanlı kimlik doğrulama ve rol bazlı yetkilendirme, personel kullanıcısı yönetimi ile servis emri oluşturma, listeleme, detay, durum değiştirme, teknisyene atama ve teknisyenin kendi iş listesi tamamlanmıştır. Tüm hata cevapları ProblemDetails formatında döner. Domain kuralları unit testlerle, endpoint'ler gerçek PostgreSQL üzerinde çalışan integration testleriyle doğrulanır. Sıradaki adım Docker ve CI'dır.
+Proje şu anda geliştirme aşamasındadır. Katmanlı backend altyapısı, Customer CRUD API'si, OAuth 2.0 tabanlı kimlik doğrulama ve rol bazlı yetkilendirme, personel kullanıcısı yönetimi ile servis emri oluşturma, listeleme, detay, durum değiştirme, teknisyene atama ve teknisyenin kendi iş listesi tamamlanmıştır. Tüm hata cevapları ProblemDetails formatında döner. Domain kuralları unit testlerle, endpoint'ler gerçek PostgreSQL üzerinde çalışan integration testleriyle doğrulanır. Her PR'da GitHub Actions ile build ve tüm testler otomatik çalışır. Sıradaki adım API'nin Docker imajı ve docker-compose'dur.
 
 ## İçindekiler
 
@@ -300,6 +302,7 @@ Bu bölüm, repodaki mevcut geliştirme durumunu özetler.
 - [x] `.gitignore` ile `.env`, .NET derleme çıktıları ve yerel IDE dosyaları hariç tutuldu.
 - [x] İlk Git commit'i oluşturuldu.
 - [x] GitHub repository bağlantısı hazırlandı.
+- [x] GitHub Actions CI: her PR'da ve `main`'e her push'ta build, unit ve integration testleri temiz bir Linux ortamında çalışır (`.github/workflows/ci.yml`).
 - [x] İlk solution build işlemi başarıyla tamamlandı.
 
 ## Geliştirme Yol Haritası
