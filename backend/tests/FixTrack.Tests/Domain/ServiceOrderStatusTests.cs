@@ -1,27 +1,12 @@
-﻿using FixTrack.Domain.Entities;
-using FixTrack.Domain.Enums;
+﻿using FixTrack.Domain.Enums;
 using FixTrack.Domain.Exceptions;
+using static FixTrack.Tests.Domain.ServiceOrderTestData;
 
 namespace FixTrack.Tests.Domain;
 
 public class ServiceOrderStatusTests
 {
     private static readonly Guid UserId = Guid.NewGuid();
-
-    private static ServiceOrder CreateServiceOrder()
-    {
-        return new ServiceOrder
-        {
-            ServiceNumber = "SRV-TEST-000001",
-            CustomerId = Guid.NewGuid(),
-            CreatedByUserId = UserId,
-            DeviceType = "Laptop",
-            Brand = "TestBrand",
-            Model = "TestModel",
-            PhysicalCondition = "Çizik yok",
-            CustomerComplaint = "Açılmıyor"
-        };
-    }
 
     [Fact]
     public void NewServiceOrder_StartsWithReceivedStatus()
@@ -87,12 +72,7 @@ public class ServiceOrderStatusTests
     [Fact]
     public void ChangeStatus_ToDelivered_SetsDeliveredAt()
     {
-        var serviceOrder = CreateServiceOrder();
-        serviceOrder.ChangeStatus(ServiceStatus.Diagnosed, UserId, null);
-        serviceOrder.ChangeStatus(ServiceStatus.Repairing, UserId, null);
-        serviceOrder.ChangeStatus(ServiceStatus.ReadyForPickup, UserId, null);
-
-        serviceOrder.ChangeStatus(ServiceStatus.Delivered, UserId, null);
+        var serviceOrder = CreateDeliveredServiceOrder();
 
         Assert.Equal(ServiceStatus.Delivered, serviceOrder.Status);
         Assert.NotNull(serviceOrder.DeliveredAt);
