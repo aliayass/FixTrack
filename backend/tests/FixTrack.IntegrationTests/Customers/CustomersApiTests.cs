@@ -97,7 +97,7 @@ public class CustomersApiTests
     public async Task DeleteCustomer_WithoutServiceOrders_Returns204()
     {
         var client = _factory.CreateClientAs("Admin");
-        var customer = await CreateCustomerAsync(client, "Silinecek Müşteri");
+        var customer = await client.CreateCustomerAsync("Silinecek Müşteri");
 
         var response = await client.DeleteAsync($"/api/Customers/{customer.CustomerId}");
 
@@ -109,7 +109,7 @@ public class CustomersApiTests
     {
         // Arrange: müşteri + bu müşteriye ait bir servis kaydı
         var client = _factory.CreateClientAs("Admin");
-        var customer = await CreateCustomerAsync(client, "Servis Kaydı Olan Müşteri");
+        var customer = await client.CreateCustomerAsync("Servis Kaydı Olan Müşteri");
 
         var serviceOrderResponse = await client.PostAsJsonAsync("/api/ServiceOrders", new CreateServiceOrderRequest
         {
@@ -132,18 +132,5 @@ public class CustomersApiTests
         Assert.NotNull(problem);
         Assert.Equal("Customer cannot be deleted.", problem.Title);
         Assert.True(problem.Extensions.ContainsKey("traceId"));
-    }
-
-    private static async Task<CustomerResponse> CreateCustomerAsync(HttpClient client, string fullName)
-    {
-        var response = await client.PostAsJsonAsync("/api/Customers", new CreateCustomerRequest
-        {
-            FullName = fullName,
-            PhoneNumber = "05551112233"
-        });
-
-        response.EnsureSuccessStatusCode();
-
-        return (await response.Content.ReadFromJsonAsync<CustomerResponse>())!;
     }
 }
