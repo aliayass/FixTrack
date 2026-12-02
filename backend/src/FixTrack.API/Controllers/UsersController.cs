@@ -23,6 +23,35 @@ public class UsersController : ControllerBase
         _logger = logger;
     }
 
+    [HttpGet]
+    [Authorize(Roles = "Admin,Receptionist")]
+    public async Task<ActionResult<IReadOnlyList<UserResponse>>> GetAll(
+    [FromQuery] string? role)
+    {
+        if (role is not null && !IdentityRoleSeeder.Roles.Contains(role))
+        {
+            return BadRequest($"Invalid role: {role}.");
+        }
+
+        string[] rolesToList = role is null ? IdentityRoleSeeder.Roles : [role];
+
+        var users = new List<UserResponse>();
+
+        foreach (var roleName in rolesToList)
+        {
+            var usersInRole = await _userManager.GetUsersInRoleAsync(roleName);
+
+            users.AddRange(usersInRole.Select(user => new UserResponse
+            {
+                UserId = user.Id,
+                Email = user.Email!,
+                Role = roleName
+            }));
+        }
+
+        return Ok(users.OrderBy(user => user.Email).ToList());
+    }
+
     [HttpPost]
     [Authorize(Roles = "Admin")]
     public async Task<ActionResult<UserResponse>> Create(CreateUserRequest request)

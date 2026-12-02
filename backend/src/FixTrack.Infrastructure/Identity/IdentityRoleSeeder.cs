@@ -6,7 +6,7 @@ namespace FixTrack.Infrastructure.Identity;
 
 public static class IdentityRoleSeeder
 {
-    private static readonly string[] Roles =
+    public static readonly string[] Roles =
     [
         "Admin",
         "Receptionist",
