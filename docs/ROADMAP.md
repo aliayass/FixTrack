@@ -103,6 +103,10 @@ Hedef yüzde yüz coverage değil; en önemli kuralların korunmasıdır.
 - [ ] İstek validasyonu (DataAnnotations)
 - [x] Customer API'nin bu kurallarla gözden geçirilmesi
 - [ ] Integration test: kritik endpoint'ler uçtan uca
+  - [x] Altyapı (WebApplicationFactory, Testcontainers PostgreSQL, test kimlik doğrulaması)
+  - [x] Customers API
+  - [ ] ServiceOrders API (durum, atama, teknisyen kısıtları)
+  - [ ] Users API
 
 ### Faz 4: Docker ve CI
 

@@ -173,3 +173,11 @@ Bu belge projede alınan önemli gereksinim ve mimari kararlarını kısaca kayd
 - **Karar:** Domain unit testleri Faz 2'ye alındı; ProblemDetails ve integration testleri Faz 3'e kaydı.
 - **Neden:** Elle Postman testleri her özellikte uzuyordu. Domain kuralları veritabanı gerektirmeden saniyeler içinde test edilebiliyor ve sonraki refactoring'lerde güvenlik ağı oluyor.
 - **Nerede:** `backend/tests/FixTrack.Tests/Domain`.
+
+### K-25: Integration testleri: gerçek API, gerçek PostgreSQL, sahte kimlik
+
+- **Karar:** Integration testleri ayrı bir projede (`FixTrack.IntegrationTests`). API, `WebApplicationFactory` ile test sürecinin içinde ayağa kalkar; veritabanı Testcontainers ile Docker'da başlatılan geçici bir PostgreSQL'dir. OAuth akışı yerine, OpenIddict scheme'inin handler'ı `TestAuthHandler` ile değiştirilir; kullanıcı ID'si ve rol istek başlıklarından okunur. Tüm test sınıfları tek bir API + veritabanı örneğini paylaşır; her test kendi verisini oluşturur.
+- **Alternatifler:** (1) EF Core InMemory veya SQLite: hızlı ama filtreli unique index, `Restrict` FK ve PostgreSQL'e özgü davranışları çalıştırmaz; testler geçip gerçek ortamda hata çıkabilir. (2) Testte gerçek token almak: tarayıcı ve login sayfası gerektirir; token akışı ayrıca Postman ile doğrulandı. (3) Her test için veritabanını sıfırlamak: daha izole ama daha yavaş ve ek araç gerektirir; testlerin benzersiz veri oluşturması şimdilik yeterli.
+- **Neden:** Testler üretimdekiyle aynı veritabanı motorunda, aynı middleware zinciri (yetkilendirme, ProblemDetails, model doğrulama) üzerinden çalışır. Unit testler ayrı projede kaldığı için Docker gerektirmeden hızlı çalışmaya devam eder.
+- **Sınır:** OAuth/OpenIddict token üretimi ve doğrulaması bu testlerin kapsamında değildir.
+- **Nerede:** `backend/tests/FixTrack.IntegrationTests/Infrastructure` (`FixTrackApiFactory`, `TestAuthHandler`, `ApiCollection`).
