@@ -10,6 +10,8 @@ public class ServiceOrderAssignmentConfiguration
     public void Configure(EntityTypeBuilder<ServiceOrderAssignment> builder)
     {
         builder.HasKey(x => x.AssignmentId);
+        builder.Property(x => x.AssignmentId)
+            .ValueGeneratedNever();
 
         builder.HasOne(x => x.ServiceOrder)
             .WithMany(x => x.Assignments)   

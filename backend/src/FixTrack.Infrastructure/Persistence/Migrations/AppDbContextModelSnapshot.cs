@@ -136,7 +136,6 @@ namespace FixTrack.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("FixTrack.Domain.Entities.ServiceOrderAssignment", b =>
                 {
                     b.Property<Guid>("AssignmentId")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("AssignedAt")
