@@ -4,8 +4,10 @@ namespace FixTrack.Application.DTOs.ServiceOrders;
 
 public class CreateServiceOrderRequest
 {
+    // Nullable: Guid bir değer tipi; nullable olmasa eksik alan Guid.Empty olur
+    // ve [Required] bunu yakalamaz (400 yerine 404 dönerdi).
     [Required]
-    public Guid CustomerId { get; set; }
+    public Guid? CustomerId { get; set; }
 
     [Required]
     [MaxLength(50)]
