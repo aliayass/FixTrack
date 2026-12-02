@@ -30,5 +30,8 @@ public class ServiceOrderResponse
     public DateTime ReceivedAt { get; set; }
 
     public Guid CreatedByUserId { get; set; }
+    
+    public Guid? AssignedTechnicianId { get; set; }
+    
     public List<ServiceStatusHistoryResponse> StatusHistories { get; set; } = new();
 }

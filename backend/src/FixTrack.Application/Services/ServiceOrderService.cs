@@ -4,6 +4,8 @@ using FixTrack.Application.Interfaces.Services;
 using FixTrack.Domain.Entities;
 using FixTrack.Domain.Enums;
 using Microsoft.Extensions.Logging;
+using FixTrack.Application.Interfaces.Identity;
+using FixTrack.Application.Exceptions;
 
 namespace FixTrack.Application.Services;
 
@@ -12,15 +14,18 @@ public class ServiceOrderService : IServiceOrderService
     private readonly IServiceOrderRepository _serviceOrderRepository;
     private readonly ICustomerRepository _customerRepository;
     private readonly ILogger<ServiceOrderService> _logger;
+    private readonly IUserRoleService _userRoleService;
 
     public ServiceOrderService(
         IServiceOrderRepository serviceOrderRepository,
         ICustomerRepository customerRepository,
-        ILogger<ServiceOrderService> logger)
+        ILogger<ServiceOrderService> logger,
+        IUserRoleService userRoleService)
     {
         _serviceOrderRepository = serviceOrderRepository;
         _customerRepository = customerRepository;
         _logger = logger;
+        _userRoleService = userRoleService;
     }
 
     public async Task<ServiceOrderResponse?> CreateAsync(
@@ -154,6 +159,41 @@ public class ServiceOrderService : IServiceOrderService
         return $"SRV-{datePart}-{randomPart}";
     }
 
+        public async Task<ServiceOrderResponse?> AssignTechnicianAsync(
+        Guid serviceOrderId,
+        AssignTechnicianRequest request,
+        Guid assignedByUserId,
+        CancellationToken cancellationToken = default)
+    {
+        var serviceOrder = await _serviceOrderRepository.GetByIdAsync(
+            serviceOrderId,
+            cancellationToken);
+
+        if (serviceOrder is null)
+        {
+            return null;
+        }
+
+        var technicianId = request.TechnicianId!.Value;
+
+        if (!await _userRoleService.IsInRoleAsync(technicianId, "Technician"))
+        {
+            throw new InvalidTechnicianException(technicianId);
+        }
+
+        serviceOrder.AssignTechnician(technicianId, assignedByUserId);
+
+        await _serviceOrderRepository.SaveChangesAsync(cancellationToken);
+
+        _logger.LogInformation(
+            "Service order {ServiceOrderId} assigned to technician {TechnicianId} by {UserId}.",
+            serviceOrder.ServiceOrderId,
+            technicianId,
+            assignedByUserId);
+
+        return MapToResponse(serviceOrder);
+    }
+
     private static ServiceOrderResponse MapToResponse(ServiceOrder serviceOrder)
     {
         return new ServiceOrderResponse
@@ -173,6 +213,7 @@ public class ServiceOrderService : IServiceOrderService
             Status = serviceOrder.Status.ToString(),
             ReceivedAt = serviceOrder.ReceivedAt,
             CreatedByUserId = serviceOrder.CreatedByUserId,
+            AssignedTechnicianId = serviceOrder.GetActiveAssignment()?.TechnicianId,
             StatusHistories = serviceOrder.StatusHistories
                 .Select(h => new ServiceStatusHistoryResponse
                 {
