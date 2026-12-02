@@ -2,7 +2,7 @@
 
 **FixTrack**, teknik servis ve onarım süreçlerini takip etmek için geliştirilen bir web uygulamasıdır. Projenin amacı; müşteri ve cihaz kayıtlarını, servis emirlerini, teknisyen atamalarını ve servis durum geçmişini tek bir sistem üzerinden yönetebilen, katmanlı mimariye sahip ve ileride genişletilebilecek bir uygulama ortaya çıkarmaktır.
 
-Proje şu anda geliştirme aşamasındadır. Katmanlı backend altyapısı, Customer CRUD API'si, OAuth 2.0 tabanlı kimlik doğrulama ve rol bazlı yetkilendirme, personel kullanıcısı yönetimi ile servis emri oluşturma, listeleme, detay, durum değiştirme, teknisyene atama ve teknisyenin kendi iş listesi tamamlanmıştır. Domain kuralları unit testlerle korunmakta, tüm hata cevapları ProblemDetails formatında dönmektedir. Sıradaki adım endpoint'leri uçtan uca doğrulayan integration testleridir.
+Proje şu anda geliştirme aşamasındadır. Katmanlı backend altyapısı, Customer CRUD API'si, OAuth 2.0 tabanlı kimlik doğrulama ve rol bazlı yetkilendirme, personel kullanıcısı yönetimi ile servis emri oluşturma, listeleme, detay, durum değiştirme, teknisyene atama ve teknisyenin kendi iş listesi tamamlanmıştır. Tüm hata cevapları ProblemDetails formatında döner. Domain kuralları unit testlerle, endpoint'ler gerçek PostgreSQL üzerinde çalışan integration testleriyle doğrulanır. Sıradaki adım Docker ve CI'dır.
 
 ## İçindekiler
 
@@ -292,6 +292,8 @@ Bu bölüm, repodaki mevcut geliştirme durumunu özetler.
 - [x] Teknisyen atama kuralları: ilk atama, yeniden atama, aynı teknisyen, kapanmış servis, `IsAssignedTo`.
 - [x] Integration test altyapısı: `WebApplicationFactory` + Testcontainers PostgreSQL + test kimlik doğrulaması.
 - [x] Customers API integration testleri (401/403/400/404/409, oluşturma ve silme).
+- [x] ServiceOrders API integration testleri: oluşturma, geçersiz istekler, durum geçişleri, kaynak bazlı 403, yeniden atamada veritabanında tek aktif atama, teknisyenin iş listesi.
+- [x] Users API integration testleri: oluşturma, Identity hataları, rol filtresi, yetkiler.
 
 ### Proje ve Geliştirme Araçları
 

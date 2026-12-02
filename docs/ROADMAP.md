@@ -22,7 +22,8 @@ Bu belge FixTrack'in geliştirme sırasını ve her özellikte izlenen çalışm
 | Domain unit testleri | ✅ |
 | Merkezi hata yönetimi (ProblemDetails) | ✅ |
 | Customer API'nin gözden geçirilmesi | ✅ |
-| Integration testleri | ⏳ Sıradaki |
+| Integration testleri | ✅ |
+| Docker ve CI | ⏳ Sıradaki |
 
 ---
 
@@ -100,13 +101,13 @@ Hedef yüzde yüz coverage değil; en önemli kuralların korunmasıdır.
 ### Faz 3: Sağlamlaştırma
 
 - [x] Merkezi hata yönetimi (ProblemDetails); controller'lardaki `try/catch` blokları kaldırılır
-- [ ] İstek validasyonu (DataAnnotations)
+- [x] İstek validasyonu (DataAnnotations); integration testleriyle doğrulandı
 - [x] Customer API'nin bu kurallarla gözden geçirilmesi
-- [ ] Integration test: kritik endpoint'ler uçtan uca
+- [x] Integration test: kritik endpoint'ler uçtan uca
   - [x] Altyapı (WebApplicationFactory, Testcontainers PostgreSQL, test kimlik doğrulaması)
   - [x] Customers API
-  - [ ] ServiceOrders API (durum, atama, teknisyen kısıtları)
-  - [ ] Users API
+  - [x] ServiceOrders API (durum, atama, teknisyen kısıtları)
+  - [x] Users API
 
 ### Faz 4: Docker ve CI
 

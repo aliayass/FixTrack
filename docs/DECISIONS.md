@@ -90,7 +90,7 @@ Bu belge projede alınan önemli gereksinim ve mimari kararlarını kısaca kayd
 
 - **Karar:** `JsonStringEnumConverter(allowIntegerValues: false)`; istekteki zorunlu enum ve `Guid` alanları nullable tanımlanır (`ServiceStatus?`, `Guid?`).
 - **Neden:** `"Diagnosed"` okunabilir, sayılar tanımsız değerlere yol açar. Değer tipleri null olamadığı için nullable yapılmazsa `[Required]` eksik alanı yakalamaz.
-- **Nerede:** `Program.cs`, `ChangeServiceStatusRequest`, `AssignTechnicianRequest`.
+- **Nerede:** `Program.cs`, `ChangeServiceStatusRequest`, `AssignTechnicianRequest`, `CreateServiceOrderRequest.CustomerId` (bu alan ilk yazıldığında nullable değildi; eksik `customerId` 400 yerine 404 dönüyordu. Hata integration testiyle bulunup düzeltildi.)
 
 ### K-23: Merkezi hata yönetimi: `IExceptionHandler` + ProblemDetails
 
