@@ -116,6 +116,19 @@ public class ServiceOrderService : IServiceOrderService
             .ToList();
     }
 
+    public async Task<IReadOnlyList<ServiceOrderListItemResponse>> GetActiveByTechnicianAsync(
+        Guid technicianId,
+        CancellationToken cancellationToken = default)
+    {
+        var serviceOrders = await _serviceOrderRepository.GetActiveByTechnicianAsync(
+            technicianId,
+            cancellationToken);
+
+        return serviceOrders
+            .Select(MapToListItem)
+            .ToList();
+    }
+
     public async Task<ServiceOrderResponse?> ChangeStatusAsync(
     Guid serviceOrderId,
     ChangeServiceStatusRequest request,

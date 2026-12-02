@@ -29,4 +29,8 @@ public interface IServiceOrderService
         AssignTechnicianRequest request,
         Guid assignedByUserId,
         CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<ServiceOrderListItemResponse>> GetActiveByTechnicianAsync(
+        Guid technicianId,
+        CancellationToken cancellationToken = default);
 }
