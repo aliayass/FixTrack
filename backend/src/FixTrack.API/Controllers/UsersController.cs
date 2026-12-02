@@ -26,11 +26,12 @@ public class UsersController : ControllerBase
     [HttpGet]
     [Authorize(Roles = "Admin,Receptionist")]
     public async Task<ActionResult<IReadOnlyList<UserResponse>>> GetAll(
-    [FromQuery] string? role)
+        [FromQuery] string? role)
     {
         if (role is not null && !IdentityRoleSeeder.Roles.Contains(role))
         {
-            return BadRequest($"Invalid role: {role}.");
+            ModelState.AddModelError(nameof(role), $"Invalid role: {role}.");
+            return ValidationProblem(ModelState);
         }
 
         string[] rolesToList = role is null ? IdentityRoleSeeder.Roles : [role];

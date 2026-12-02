@@ -8,6 +8,7 @@ using FixTrack.Infrastructure.Persistence.Repositories;
 using Microsoft.EntityFrameworkCore;
 using System.Text.Json.Serialization;
 using FixTrack.Application.Interfaces.Identity;
+using FixTrack.API.ErrorHandling;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -16,6 +17,10 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers()
     .AddJsonOptions(options =>
         options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter(allowIntegerValues: false)));
+
+// Hata yönetimi: tüm hata cevapları ProblemDetails formatında
+builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<ApiExceptionHandler>();
 
 // Razor Pages kayıtları
 builder.Services.AddRazorPages();
@@ -137,6 +142,11 @@ var app = builder.Build();
 
 // Middleware
 
+// Exception'ları ApiExceptionHandler'a yönlendirir; pipeline'ın en başında olmalı.
+app.UseExceptionHandler();
+
+// Gövdesi boş hata cevaplarına (ör. [Authorize] kaynaklı 401/403) ProblemDetails ekler.
+app.UseStatusCodePages();
 
 if (app.Environment.IsDevelopment())
 {
