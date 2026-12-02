@@ -159,7 +159,7 @@ public class ServiceOrderService : IServiceOrderService
         return $"SRV-{datePart}-{randomPart}";
     }
 
-        public async Task<ServiceOrderResponse?> AssignTechnicianAsync(
+    public async Task<ServiceOrderResponse?> AssignTechnicianAsync(
         Guid serviceOrderId,
         AssignTechnicianRequest request,
         Guid assignedByUserId,
