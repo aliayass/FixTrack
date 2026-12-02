@@ -41,6 +41,7 @@ Bu belge FixTrack'in geliştirme sırasını ve her özellikte izlenen çalışm
 |---|---|
 | `feature/` | Yeni özellik |
 | `fix/` | Hata düzeltme |
+| `test/` | Yalnızca test ekleme veya düzenleme |
 | `chore/` | Temizlik, yapılandırma, dokümantasyon |
 
 ### Commit mesajları
