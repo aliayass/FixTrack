@@ -41,6 +41,9 @@ public sealed class ApiExceptionHandler : IExceptionHandler
             InvalidAssignmentException =>
                 (StatusCodes.Status409Conflict, "Invalid assignment."),
 
+            CustomerHasServiceOrdersException =>
+                (StatusCodes.Status409Conflict, "Customer cannot be deleted."),
+
             _ =>
                 (StatusCodes.Status500InternalServerError, "An unexpected error occurred.")
         };
