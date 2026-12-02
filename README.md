@@ -294,6 +294,8 @@ Bu bölüm, repodaki mevcut geliştirme durumunu özetler.
 
 Detaylı yol haritası, fazlar ve geliştirme akışı (issue → branch → PR → merge) için: [docs/ROADMAP.md](docs/ROADMAP.md)
 
+Projede alınan mimari ve gereksinim kararları, gerekçeleri ve uygulandıkları yerler için: [docs/DECISIONS.md](docs/DECISIONS.md)
+
 ## Yerel Geliştirme Ortamı
 
 ### Gereksinimler
