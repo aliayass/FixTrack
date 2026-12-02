@@ -2,7 +2,7 @@
 
 **FixTrack**, teknik servis ve onarım süreçlerini takip etmek için geliştirilen bir web uygulamasıdır. Projenin amacı; müşteri ve cihaz kayıtlarını, servis emirlerini, teknisyen atamalarını ve servis durum geçmişini tek bir sistem üzerinden yönetebilen, katmanlı mimariye sahip ve ileride genişletilebilecek bir uygulama ortaya çıkarmaktır.
 
-Proje şu anda geliştirme aşamasındadır. Katmanlı backend altyapısı, Customer CRUD API'si, OAuth 2.0 tabanlı kimlik doğrulama ve rol bazlı yetkilendirme, personel kullanıcısı yönetimi ile servis emri oluşturma, listeleme, detay, durum değiştirme, teknisyene atama ve teknisyenin kendi iş listesi tamamlanmıştır. Domain kuralları unit testlerle korunmaktadır. Sıradaki adım merkezi hata yönetimi ve sağlamlaştırmadır.
+Proje şu anda geliştirme aşamasındadır. Katmanlı backend altyapısı, Customer CRUD API'si, OAuth 2.0 tabanlı kimlik doğrulama ve rol bazlı yetkilendirme, personel kullanıcısı yönetimi ile servis emri oluşturma, listeleme, detay, durum değiştirme, teknisyene atama ve teknisyenin kendi iş listesi tamamlanmıştır. Domain kuralları unit testlerle korunmakta, tüm hata cevapları ProblemDetails formatında dönmektedir. Sıradaki adım Customer API'nin gözden geçirilmesidir.
 
 ## İçindekiler
 
@@ -276,6 +276,12 @@ Bu bölüm, repodaki mevcut geliştirme durumunu özetler.
 - [x] Customer endpoint'lerinde rol bazlı yetkilendirme (yetki yoksa 403).
 - [x] Admin, `POST /api/Users` ile personel (Admin, Receptionist, Technician) oluşturabilir; Identity hataları 400 ValidationProblem olarak döner.
 - [x] `GET /api/Users?role=` ile rol bazlı personel listesi (Admin, Receptionist).
+
+### Hata Yönetimi
+
+- [x] Tüm hata cevapları ProblemDetails (RFC 7807) formatında döner.
+- [x] İş kuralı exception'ları `ApiExceptionHandler` içinde merkezi olarak 400/403/409'a çevrilir; controller'larda `try/catch` yoktur.
+- [x] Beklenmeyen hatalar 500 döner; iç detay istemciye gösterilmez, log'a yazılır (`traceId` ile eşleştirilebilir).
 
 ### Otomatik Testler
 

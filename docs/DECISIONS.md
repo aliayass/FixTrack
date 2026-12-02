@@ -1,6 +1,6 @@
 # FixTrack Karar Kaydı
 
-Bu belge projede alınan önemli gereksinim ve mimari kararlarını kısaca kaydeder: **ne** karar verildi, **neden** ve **nerede** uygulandı. Yeni kararlar en alta eklenir. Bir karar değişirse eski kayıt silinmez; yeni bir kayıt eklenir ve eskisi "Değiştirildi" olarak işaretlenir.
+Bu belge projede alınan önemli gereksinim ve mimari kararlarını kısaca kaydeder: **ne** karar verildi, **neden** ve **nerede** uygulandı. Kararlar konu başlıklarına göre gruplanır; numaralar (K-01, K-02, ...) eklenme sırasını gösterir. Bir karar değişirse eski kayıt silinmez; yeni bir kayıt eklenir ve eskisi "Değiştirildi" olarak işaretlenir.
 
 ---
 
@@ -60,9 +60,9 @@ Bu belge projede alınan önemli gereksinim ve mimari kararlarını kısaca kayd
 
 ### K-09: Koddan 403 için `Forbid()` değil `StatusCode(403)`
 
-- **Karar:** Controller içinden yetki reddi `StatusCode(StatusCodes.Status403Forbidden, ...)` ile döner.
+- **Karar:** Koddan verilen yetki reddi `Forbid()` ile değil, doğrudan 403 durum koduyla döner.
 - **Neden:** Varsayılan authentication scheme Identity cookie'si; `Forbid()` 403 yerine AccessDenied sayfasına 302 yönlendirmesi üretir.
-- **Nerede:** `ServiceOrdersController.ChangeStatus`.
+- **Nerede:** İlk olarak `ServiceOrdersController.ChangeStatus` içinde `StatusCode(403)`; K-23 ile `ServiceOrderAccessDeniedException` → `ApiExceptionHandler` (403 ProblemDetails) oldu.
 
 ### K-10: DTO ile giriş ve çıkış kontrolü
 
@@ -84,13 +84,20 @@ Bu belge projede alınan önemli gereksinim ve mimari kararlarını kısaca kayd
 | 404 | Kaynak bulunamadı |
 | 409 | İstek doğru ama kaynağın mevcut durumuyla çelişiyor (geçersiz durum geçişi, aynı teknisyene tekrar atama) |
 
-- **Nerede:** Tüm controller'lar; özel exception'lar `InvalidStatusTransitionException`, `InvalidAssignmentException` (409), `InvalidTechnicianException` (400), `ServiceOrderAccessDeniedException` (403).
+- **Nerede:** Özel exception'lar `InvalidStatusTransitionException`, `InvalidAssignmentException` (409), `InvalidTechnicianException` (400), `ServiceOrderAccessDeniedException` (403); HTTP koduna çevrilmeleri `ApiExceptionHandler`'da (K-23).
 
 ### K-12: Enum'lar JSON'da isimle, değer tipleri nullable + `[Required]`
 
 - **Karar:** `JsonStringEnumConverter(allowIntegerValues: false)`; istekteki zorunlu enum ve `Guid` alanları nullable tanımlanır (`ServiceStatus?`, `Guid?`).
 - **Neden:** `"Diagnosed"` okunabilir, sayılar tanımsız değerlere yol açar. Değer tipleri null olamadığı için nullable yapılmazsa `[Required]` eksik alanı yakalamaz.
 - **Nerede:** `Program.cs`, `ChangeServiceStatusRequest`, `AssignTechnicianRequest`.
+
+### K-23: Merkezi hata yönetimi: `IExceptionHandler` + ProblemDetails
+
+- **Karar:** Tüm hata cevapları ProblemDetails (RFC 7807) formatındadır. İş kuralı exception'ları tek bir `IExceptionHandler` sınıfında HTTP koduna çevrilir; controller'larda `try/catch` yoktur. Beklenmeyen exception'lar 500 döner, mesajı istemciye gösterilmez, tamamı log'a yazılır. Controller içindeki doğrulama hataları (`?status=`, `?role=`) `ValidationProblem` ile, model doğrulama hatalarıyla aynı formatta döner.
+- **Alternatifler:** (1) Her controller'da `try/catch`: tekrar eder, yeni bir endpoint'te unutulabilir. (2) Elle yazılmış middleware: çalışır, ama .NET 8 ile gelen `IExceptionHandler` + `AddProblemDetails` aynı işi daha az kodla ve framework'ün standart yoluyla yapar. (3) Result pattern (exception yerine sonuç nesnesi): daha "saf" ama her katmanda ek tip ve kontrol gerektirir; bu ölçek için fazla.
+- **Neden:** İstemci (React) tek bir hata formatı işler; exception → HTTP kodu eşlemesi tek yerde durur; iç detaylar sızmaz. Cevaptaki `traceId`, istemcinin gördüğü hatayı log kaydıyla eşleştirmeyi sağlar.
+- **Nerede:** `API/ErrorHandling/ApiExceptionHandler.cs`; `Program.cs` (`AddProblemDetails`, `AddExceptionHandler`, `UseExceptionHandler`, `UseStatusCodePages`).
 
 ### K-13: Liste ve detay için ayrı DTO; sayfalama yok
 

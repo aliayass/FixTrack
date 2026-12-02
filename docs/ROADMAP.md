@@ -20,7 +20,8 @@ Bu belge FixTrack'in geliştirme sırasını ve her özellikte izlenen çalışm
 | Teknisyene atama | ✅ |
 | Teknisyenin kendisine atanan servisleri görmesi | ✅ |
 | Domain unit testleri | ✅ |
-| Merkezi hata yönetimi (ProblemDetails) | ⏳ Sıradaki |
+| Merkezi hata yönetimi (ProblemDetails) | ✅ |
+| Customer API'nin gözden geçirilmesi | ⏳ Sıradaki |
 
 ---
 
@@ -97,7 +98,7 @@ Hedef yüzde yüz coverage değil; en önemli kuralların korunmasıdır.
 
 ### Faz 3: Sağlamlaştırma
 
-- [ ] Merkezi hata yönetimi (ProblemDetails); controller'lardaki `try/catch` blokları kaldırılır
+- [x] Merkezi hata yönetimi (ProblemDetails); controller'lardaki `try/catch` blokları kaldırılır
 - [ ] İstek validasyonu (DataAnnotations)
 - [ ] Customer API'nin bu kurallarla gözden geçirilmesi
 - [ ] Integration test: kritik endpoint'ler uçtan uca
