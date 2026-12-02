@@ -19,7 +19,8 @@ Bu belge FixTrack'in geliştirme sırasını ve her özellikte izlenen çalışm
 | Personel kullanıcısı oluşturma ve listeleme | ✅ |
 | Teknisyene atama | ✅ |
 | Teknisyenin kendisine atanan servisleri görmesi | ✅ |
-| Domain unit testleri | ⏳ Sıradaki |
+| Domain unit testleri | ✅ |
+| Merkezi hata yönetimi (ProblemDetails) | ⏳ Sıradaki |
 
 ---
 
@@ -88,9 +89,9 @@ Her madde ayrı issue, branch ve PR olarak ilerler.
 
 Elle yapılan Postman testleri her özellikte uzadığı için unit testler sağlamlaştırmadan önceye alındı.
 
-- [ ] Test projesinin hazırlanması
-- [ ] Durum geçiş kuralları (`ChangeStatus`)
-- [ ] Atama kuralları (`AssignTechnician`, `IsAssignedTo`)
+- [x] Test projesinin hazırlanması
+- [x] Durum geçiş kuralları (`ChangeStatus`)
+- [x] Atama kuralları (`AssignTechnician`, `IsAssignedTo`)
 
 Hedef yüzde yüz coverage değil; en önemli kuralların korunmasıdır.
 
