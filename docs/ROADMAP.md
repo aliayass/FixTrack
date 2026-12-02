@@ -17,7 +17,8 @@ Bu belge FixTrack'in geliştirme sırasını ve her özellikte izlenen çalışm
 | Servis listeleme ve detay | ✅ |
 | Servis durumu değiştirme (geçiş kuralları Domain'de) | ✅ |
 | Personel kullanıcısı oluşturma ve listeleme | ✅ |
-| Teknisyene atama | ⏳ Sıradaki |
+| Teknisyene atama | ✅ |
+| Teknisyenin kendisine atanan servisleri görmesi | ⏳ Sıradaki |
 
 ---
 
@@ -78,7 +79,7 @@ Her madde ayrı issue, branch ve PR olarak ilerler.
 | 1.2 | Servis listeleme ve detay | `Include`, DTO mapping, filtreleme | ✅ |
 | 1.3 | Servis durumu değiştirme (+ geçmiş kaydı) | Durum geçiş kuralları | ✅ |
 | 1.4 | Personel kullanıcısı oluşturma ve listeleme (Admin) | `UserManager`, Identity hata sonuçları | ✅ |
-| 1.5 | Teknisyene atama | Tek aktif atama kuralı, unique index | |
+| 1.5 | Teknisyene atama | Tek aktif atama kuralı, unique index | ✅ |
 | 1.6 | Teknisyenin kendisine atanan servisleri görmesi | Token'dan kullanıcı kimliği okuma | |
 
 ### Faz 2: Sağlamlaştırma
