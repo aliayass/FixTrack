@@ -2,7 +2,7 @@
 
 **FixTrack**, teknik servis ve onarım süreçlerini takip etmek için geliştirilen bir web uygulamasıdır. Projenin amacı; müşteri ve cihaz kayıtlarını, servis emirlerini, teknisyen atamalarını ve servis durum geçmişini tek bir sistem üzerinden yönetebilen, katmanlı mimariye sahip ve ileride genişletilebilecek bir uygulama ortaya çıkarmaktır.
 
-Proje şu anda geliştirme aşamasındadır. Katmanlı backend altyapısı, Customer CRUD API'si, OAuth 2.0 tabanlı kimlik doğrulama ve rol bazlı yetkilendirme, personel kullanıcısı yönetimi ile servis emri oluşturma, listeleme, detay, durum değiştirme, teknisyene atama ve teknisyenin kendi iş listesi tamamlanmıştır. Sıradaki adım Domain kuralları için unit testlerdir.
+Proje şu anda geliştirme aşamasındadır. Katmanlı backend altyapısı, Customer CRUD API'si, OAuth 2.0 tabanlı kimlik doğrulama ve rol bazlı yetkilendirme, personel kullanıcısı yönetimi ile servis emri oluşturma, listeleme, detay, durum değiştirme, teknisyene atama ve teknisyenin kendi iş listesi tamamlanmıştır. Domain kuralları unit testlerle korunmaktadır. Sıradaki adım merkezi hata yönetimi ve sağlamlaştırmadır.
 
 ## İçindekiler
 
@@ -277,6 +277,12 @@ Bu bölüm, repodaki mevcut geliştirme durumunu özetler.
 - [x] Admin, `POST /api/Users` ile personel (Admin, Receptionist, Technician) oluşturabilir; Identity hataları 400 ValidationProblem olarak döner.
 - [x] `GET /api/Users?role=` ile rol bazlı personel listesi (Admin, Receptionist).
 
+### Otomatik Testler
+
+- [x] xUnit ile Domain unit testleri (veritabanı ve ağ bağlantısı gerektirmez).
+- [x] Servis durumu geçiş kuralları: geçerli/geçersiz geçişler, geçmiş kaydı, `DeliveredAt`, son durumlar.
+- [x] Teknisyen atama kuralları: ilk atama, yeniden atama, aynı teknisyen, kapanmış servis, `IsAssignedTo`.
+
 ### Proje ve Geliştirme Araçları
 
 - [x] `.gitignore` ile `.env`, .NET derleme çıktıları ve yerel IDE dosyaları hariç tutuldu.
@@ -467,13 +473,21 @@ cd backend
 dotnet build
 ```
 
-Testleri çalıştırmak için:
+Testleri çalıştırmak için (repo kökünden):
 
 ```powershell
-dotnet test
+dotnet test backend/FixTrack.slnx
 ```
 
-Test projesi oluşturulmuştur; ancak kapsamlı unit ve integration testleri henüz geliştirme yol haritasındadır. Test kapsamı arttıkça bu bölüm güncellenecektir.
+Testler `backend/tests/FixTrack.Tests` projesindedir:
+
+| Klasör / dosya | Kapsam |
+|---|---|
+| `Domain/ServiceOrderStatusTests.cs` | Servis durumu geçiş kuralları |
+| `Domain/ServiceOrderAssignmentTests.cs` | Teknisyen atama kuralları |
+| `Domain/ServiceOrderTestData.cs` | Testlerde kullanılan ortak servis kaydı verisi |
+
+Unit testler veritabanı gerektirmez ve birkaç saniyede çalışır. Endpoint'leri uçtan uca test eden integration testleri yol haritasında Faz 3'tedir.
 
 ## Git İş Akışı
 
