@@ -16,6 +16,10 @@ public interface ICustomerRepository
     Task<IReadOnlyList<Customer>> GetAllAsync(
         CancellationToken cancellationToken = default);
 
+    Task<bool> HasServiceOrdersAsync(
+        Guid customerId,
+        CancellationToken cancellationToken = default);
+
     void Add(Customer customer);
 
     void Remove(Customer customer);

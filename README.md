@@ -2,7 +2,7 @@
 
 **FixTrack**, teknik servis ve onarım süreçlerini takip etmek için geliştirilen bir web uygulamasıdır. Projenin amacı; müşteri ve cihaz kayıtlarını, servis emirlerini, teknisyen atamalarını ve servis durum geçmişini tek bir sistem üzerinden yönetebilen, katmanlı mimariye sahip ve ileride genişletilebilecek bir uygulama ortaya çıkarmaktır.
 
-Proje şu anda geliştirme aşamasındadır. Katmanlı backend altyapısı, Customer CRUD API'si, OAuth 2.0 tabanlı kimlik doğrulama ve rol bazlı yetkilendirme, personel kullanıcısı yönetimi ile servis emri oluşturma, listeleme, detay, durum değiştirme, teknisyene atama ve teknisyenin kendi iş listesi tamamlanmıştır. Domain kuralları unit testlerle korunmakta, tüm hata cevapları ProblemDetails formatında dönmektedir. Sıradaki adım Customer API'nin gözden geçirilmesidir.
+Proje şu anda geliştirme aşamasındadır. Katmanlı backend altyapısı, Customer CRUD API'si, OAuth 2.0 tabanlı kimlik doğrulama ve rol bazlı yetkilendirme, personel kullanıcısı yönetimi ile servis emri oluşturma, listeleme, detay, durum değiştirme, teknisyene atama ve teknisyenin kendi iş listesi tamamlanmıştır. Domain kuralları unit testlerle korunmakta, tüm hata cevapları ProblemDetails formatında dönmektedir. Sıradaki adım endpoint'leri uçtan uca doğrulayan integration testleridir.
 
 ## İçindekiler
 
@@ -234,6 +234,8 @@ Bu bölüm, repodaki mevcut geliştirme durumunu özetler.
 - [x] Repository ve Service için Dependency Injection kayıtları eklendi.
 - [x] `CustomersController` ile `GET`, `POST`, `PUT`, `DELETE` endpoint'leri eklendi.
 - [x] Swagger UI üzerinden endpoint'ler test edilebilir hale getirildi (Development).
+- [x] Müşteri listesi ada göre sıralı döner.
+- [x] Servis kaydı olan müşteri silinemez (409); servis geçmişi korunur.
 
 ### Servis Emri Uygulama Altyapısı
 

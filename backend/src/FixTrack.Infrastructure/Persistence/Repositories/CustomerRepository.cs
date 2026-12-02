@@ -29,7 +29,16 @@ public class CustomerRepository : ICustomerRepository
     {
         return await _context.Customers
             .AsNoTracking()
+            .OrderBy(x => x.FullName)
             .ToListAsync(cancellationToken);
+    }
+
+    public async Task<bool> HasServiceOrdersAsync(
+        Guid customerId,
+        CancellationToken cancellationToken = default)
+    {
+        return await _context.ServiceOrders
+            .AnyAsync(x => x.CustomerId == customerId, cancellationToken);
     }
 
     public void Add(Customer customer)

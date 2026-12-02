@@ -82,7 +82,7 @@ Bu belge projede alınan önemli gereksinim ve mimari kararlarını kısaca kayd
 | 401 | Token yok veya geçersiz |
 | 403 | Token geçerli ama yetki yok (rol veya kaynak) |
 | 404 | Kaynak bulunamadı |
-| 409 | İstek doğru ama kaynağın mevcut durumuyla çelişiyor (geçersiz durum geçişi, aynı teknisyene tekrar atama) |
+| 409 | İstek doğru ama kaynağın mevcut durumuyla çelişiyor (geçersiz durum geçişi, aynı teknisyene tekrar atama, servis kaydı olan müşteriyi silme) |
 
 - **Nerede:** Özel exception'lar `InvalidStatusTransitionException`, `InvalidAssignmentException` (409), `InvalidTechnicianException` (400), `ServiceOrderAccessDeniedException` (403); HTTP koduna çevrilmeleri `ApiExceptionHandler`'da (K-23).
 
@@ -130,6 +130,13 @@ Bu belge projede alınan önemli gereksinim ve mimari kararlarını kısaca kayd
 ---
 
 ## Gereksinim kararları
+
+### K-24: Servis kaydı olan müşteri silinemez
+
+- **Karar:** Müşteri silinmeden önce servis kaydı olup olmadığı kontrol edilir; varsa `CustomerHasServiceOrdersException` → 409. Veritabanındaki `Restrict` FK son savunma hattı olarak kalır.
+- **Alternatifler:** (1) Müşteriyle birlikte servis kayıtlarını da silmek (cascade): servis geçmişi kaybolur, kabul edilemez. (2) `DbUpdateException`'ı yakalayıp 409'a çevirmek: Application katmanı veritabanı hatalarını yorumlamak zorunda kalır ve hangi kısıtın ihlal edildiğini anlamak için hata metnine bakmak gerekir. (3) Soft delete (pasif müşteri): şu an ihtiyaç yok.
+- **Neden:** Servis geçmişi korunur; istemci 500 yerine ne yapması gerektiğini anlatan bir 409 alır.
+- **Nerede:** `CustomerService.DeleteAsync`, `ICustomerRepository.HasServiceOrdersAsync`, `ApiExceptionHandler`.
 
 ### K-17: Servis durumu akışı
 

@@ -1,5 +1,6 @@
 ﻿
 using FixTrack.Application.DTOs.Customers;
+using FixTrack.Application.Exceptions;
 using FixTrack.Application.Interfaces.Repositories;
 using FixTrack.Application.Interfaces.Services;
 using FixTrack.Domain.Entities;
@@ -121,6 +122,14 @@ public class CustomerService : ICustomerService
                 customerId);
 
             return false;
+        }
+
+        // Servis kaydı olan müşteri silinemez: servis geçmişi korunmalı.
+        // Veritabanındaki Restrict FK da bunu engeller; bu kontrol 500 yerine
+        // anlaşılır bir 409 dönmesini sağlar.
+        if (await _customerRepository.HasServiceOrdersAsync(customerId, cancellationToken))
+        {
+            throw new CustomerHasServiceOrdersException(customerId);
         }
 
         _customerRepository.Remove(customer);
