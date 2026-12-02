@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Kodu al
+        uses: actions/checkout@v4
+
+      - name: .NET SDK kur
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Bağımlılıkları yükle
+        run: dotnet restore backend/FixTrack.slnx
+
+      - name: Derle
+        run: dotnet build backend/FixTrack.slnx --no-restore --configuration Release
+
+      - name: Testleri çalıştır
+        run: dotnet test backend/FixTrack.slnx --no-build --configuration Release
