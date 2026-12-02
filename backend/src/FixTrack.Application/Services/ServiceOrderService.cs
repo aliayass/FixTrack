@@ -116,10 +116,24 @@ public class ServiceOrderService : IServiceOrderService
             .ToList();
     }
 
+    public async Task<IReadOnlyList<ServiceOrderListItemResponse>> GetActiveByTechnicianAsync(
+        Guid technicianId,
+        CancellationToken cancellationToken = default)
+    {
+        var serviceOrders = await _serviceOrderRepository.GetActiveByTechnicianAsync(
+            technicianId,
+            cancellationToken);
+
+        return serviceOrders
+            .Select(MapToListItem)
+            .ToList();
+    }
+
     public async Task<ServiceOrderResponse?> ChangeStatusAsync(
     Guid serviceOrderId,
     ChangeServiceStatusRequest request,
     Guid changedByUserId,
+    bool canChangeAnyServiceOrder,
     CancellationToken cancellationToken = default)
     {
         var serviceOrder = await _serviceOrderRepository.GetByIdAsync(
@@ -129,6 +143,11 @@ public class ServiceOrderService : IServiceOrderService
         if (serviceOrder is null)
         {
             return null;
+        }
+
+        if (!canChangeAnyServiceOrder && !serviceOrder.IsAssignedTo(changedByUserId))
+        {
+            throw new ServiceOrderAccessDeniedException(serviceOrderId);
         }
 
         var previousStatus = serviceOrder.Status;

@@ -56,4 +56,21 @@ public class ServiceOrderRepository : IServiceOrderRepository
             .OrderByDescending(x => x.ReceivedAt)
             .ToListAsync(cancellationToken);
     }
+
+    public async Task<IReadOnlyList<ServiceOrder>> GetActiveByTechnicianAsync(
+        Guid technicianId,
+        CancellationToken cancellationToken = default)
+    {
+        return await _context.ServiceOrders
+            .AsNoTracking()
+            .Include(x => x.Customer)
+            .Where(x => x.Assignments.Any(a =>
+                a.TechnicianId == technicianId &&
+                a.UnassignedAt == null))
+            .Where(x =>
+                x.Status != ServiceStatus.Delivered &&
+                x.Status != ServiceStatus.Canceled)
+            .OrderBy(x => x.ReceivedAt)
+            .ToListAsync(cancellationToken);
+    }
 }

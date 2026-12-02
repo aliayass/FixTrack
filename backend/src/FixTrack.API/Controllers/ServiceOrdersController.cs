@@ -43,6 +43,24 @@ public class ServiceOrdersController : ControllerBase
         return Ok(serviceOrders);
     }
 
+    [HttpGet("my")]
+    [Authorize(Roles = "Technician")]
+    public async Task<ActionResult<IReadOnlyList<ServiceOrderListItemResponse>>> GetMy(
+        CancellationToken cancellationToken)
+    {
+        if (!TryGetCurrentUserId(out var currentUserId))
+        {
+            _logger.LogWarning("Access token does not contain a valid subject claim.");
+            return Unauthorized();
+        }
+
+        var serviceOrders = await _serviceOrderService.GetActiveByTechnicianAsync(
+            currentUserId,
+            cancellationToken);
+
+        return Ok(serviceOrders);
+    }
+
     [HttpGet("{serviceOrderId:guid}")]
     public async Task<ActionResult<ServiceOrderResponse>> GetById(
         Guid serviceOrderId,
@@ -105,12 +123,18 @@ public class ServiceOrdersController : ControllerBase
             return Unauthorized();
         }
 
+        // Admin ve Receptionist her servisin durumunu değiştirebilir;
+        // diğerleri (Technician) yalnızca kendisine atanmış servisi.
+        var canChangeAnyServiceOrder =
+            User.IsInRole("Admin") || User.IsInRole("Receptionist");
+
         try
         {
             var updatedServiceOrder = await _serviceOrderService.ChangeStatusAsync(
                 serviceOrderId,
                 request,
                 currentUserId,
+                canChangeAnyServiceOrder,
                 cancellationToken);
 
             if (updatedServiceOrder is null)
@@ -123,6 +147,10 @@ public class ServiceOrdersController : ControllerBase
         catch (InvalidStatusTransitionException exception)
         {
             return Conflict(exception.Message);
+        }
+        catch (ServiceOrderAccessDeniedException exception)
+        {
+            return StatusCode(StatusCodes.Status403Forbidden, exception.Message);
         }
     }
 

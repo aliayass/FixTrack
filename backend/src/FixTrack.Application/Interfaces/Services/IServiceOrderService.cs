@@ -22,11 +22,16 @@ public interface IServiceOrderService
         Guid serviceOrderId,
         ChangeServiceStatusRequest request,
         Guid changedByUserId,
+        bool canChangeAnyServiceOrder,
         CancellationToken cancellationToken = default);
-
+    
     Task<ServiceOrderResponse?> AssignTechnicianAsync(
         Guid serviceOrderId,
         AssignTechnicianRequest request,
         Guid assignedByUserId,
+        CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<ServiceOrderListItemResponse>> GetActiveByTechnicianAsync(
+        Guid technicianId,
         CancellationToken cancellationToken = default);
 }

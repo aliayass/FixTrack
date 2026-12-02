@@ -17,4 +17,8 @@ public interface IServiceOrderRepository
 
     Task SaveChangesAsync(
         CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<ServiceOrder>> GetActiveByTechnicianAsync(
+        Guid technicianId,
+        CancellationToken cancellationToken = default);
 }

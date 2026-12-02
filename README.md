@@ -2,7 +2,7 @@
 
 **FixTrack**, teknik servis ve onarım süreçlerini takip etmek için geliştirilen bir web uygulamasıdır. Projenin amacı; müşteri ve cihaz kayıtlarını, servis emirlerini, teknisyen atamalarını ve servis durum geçmişini tek bir sistem üzerinden yönetebilen, katmanlı mimariye sahip ve ileride genişletilebilecek bir uygulama ortaya çıkarmaktır.
 
-Proje şu anda geliştirme aşamasındadır. Katmanlı backend altyapısı, Customer CRUD API'si, OAuth 2.0 tabanlı kimlik doğrulama ve rol bazlı yetkilendirme, personel kullanıcısı yönetimi ile servis emri oluşturma, listeleme, detay, durum değiştirme ve teknisyene atama tamamlanmıştır. Sıradaki adım teknisyenin kendisine atanan servisleri görmesidir.
+Proje şu anda geliştirme aşamasındadır. Katmanlı backend altyapısı, Customer CRUD API'si, OAuth 2.0 tabanlı kimlik doğrulama ve rol bazlı yetkilendirme, personel kullanıcısı yönetimi ile servis emri oluşturma, listeleme, detay, durum değiştirme, teknisyene atama ve teknisyenin kendi iş listesi tamamlanmıştır. Sıradaki adım Domain kuralları için unit testlerdir.
 
 ## İçindekiler
 
@@ -252,7 +252,9 @@ Bu bölüm, repodaki mevcut geliştirme durumunu özetler.
 - [x] Tek aktif atama kuralı hem Domain'de (`AssignTechnician`) hem veritabanında (filtreli unique index) korunur.
 - [x] Atanan kullanıcının Technician rolünde olduğu, Application katmanındaki `IUserRoleService` soyutlamasıyla kontrol edilir.
 - [x] Servis detayında aktif teknisyen (`assignedTechnicianId`) döner.
-- [x] `ServiceOrdersController` ile `GET`, `GET {id}`, `POST`, `PATCH {id}/status` ve `POST {id}/assignments` endpoint'leri eklendi.
+- [x] Teknisyen `GET /api/ServiceOrders/my` ile aktif işlerini (Delivered/Canceled hariç) en eskiden yeniye görür.
+- [x] Kaynak bazlı yetkilendirme: Technician yalnızca kendisine atanmış servisin durumunu değiştirebilir (aksi halde 403).
+- [x] `ServiceOrdersController` ile `GET`, `GET my`, `GET {id}`, `POST`, `PATCH {id}/status` ve `POST {id}/assignments` endpoint'leri eklendi.
 
 #### Servis durumu geçişleri
 
@@ -435,8 +437,9 @@ Başlangıç Admin hesabı, User Secrets'taki `BootstrapAdmin:Email` ve `Bootstr
 |---|---|---|---|
 | Listeleme / detay | ✅ | ✅ | ✅ |
 | Oluşturma | ✅ | ✅ | ❌ |
-| Durum değiştirme | ✅ | ✅ | ✅ |
+| Durum değiştirme | ✅ | ✅ | ✅ (yalnızca kendisine atanmış servis) |
 | Teknisyene atama | ✅ | ✅ | ❌ |
+| Kendi iş listesi (`GET my`) | ❌ | ❌ | ✅ |
 
 ### Roller ve Users API yetkileri
 
