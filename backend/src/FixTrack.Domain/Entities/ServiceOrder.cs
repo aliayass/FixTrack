@@ -88,4 +88,38 @@ public class ServiceOrder
             DeliveredAt = DateTime.UtcNow;
         }
     }
+
+    public ServiceOrderAssignment? GetActiveAssignment()
+    {
+        return Assignments.FirstOrDefault(a => a.UnassignedAt is null);
+    }
+
+    public void AssignTechnician(Guid technicianId, Guid assignedByUserId)
+    {
+        if (Status is ServiceStatus.Delivered or ServiceStatus.Canceled)
+        {
+            throw new InvalidAssignmentException(
+                $"A service order with status {Status} cannot be assigned.");
+        }
+
+        var activeAssignment = GetActiveAssignment();
+
+        if (activeAssignment?.TechnicianId == technicianId)
+        {
+            throw new InvalidAssignmentException(
+                "This technician is already assigned to the service order.");
+        }
+
+        if (activeAssignment is not null)
+        {
+            activeAssignment.UnassignedAt = DateTime.UtcNow;
+        }
+
+        Assignments.Add(new ServiceOrderAssignment
+        {
+            ServiceOrderId = ServiceOrderId,
+            TechnicianId = technicianId,
+            AssignedByUserId = assignedByUserId
+        });
+    }
 }
