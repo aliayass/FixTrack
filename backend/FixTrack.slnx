@@ -6,6 +6,7 @@
     <Project Path="src/FixTrack.Infrastructure/FixTrack.Infrastructure.csproj" Id="7e62f670-0b25-48e8-ac11-6d7caf614cee" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/FixTrack.IntegrationTests/FixTrack.IntegrationTests.csproj" />
     <Project Path="tests/FixTrack.Tests/FixTrack.Tests.csproj" Id="a7348dde-8ad7-436d-83af-f33f9e4786fd" />
   </Folder>
 </Solution>

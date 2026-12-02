@@ -2,7 +2,7 @@
 
 **FixTrack**, teknik servis ve onarım süreçlerini takip etmek için geliştirilen bir web uygulamasıdır. Projenin amacı; müşteri ve cihaz kayıtlarını, servis emirlerini, teknisyen atamalarını ve servis durum geçmişini tek bir sistem üzerinden yönetebilen, katmanlı mimariye sahip ve ileride genişletilebilecek bir uygulama ortaya çıkarmaktır.
 
-Proje şu anda geliştirme aşamasındadır. Katmanlı backend altyapısı, Customer CRUD API'si, OAuth 2.0 tabanlı kimlik doğrulama ve rol bazlı yetkilendirme, personel kullanıcısı yönetimi ile servis emri oluşturma, listeleme, detay, durum değiştirme, teknisyene atama ve teknisyenin kendi iş listesi tamamlanmıştır. Domain kuralları unit testlerle korunmakta, tüm hata cevapları ProblemDetails formatında dönmektedir. Sıradaki adım endpoint'leri uçtan uca doğrulayan integration testleridir.
+Proje şu anda geliştirme aşamasındadır. Katmanlı backend altyapısı, Customer CRUD API'si, OAuth 2.0 tabanlı kimlik doğrulama ve rol bazlı yetkilendirme, personel kullanıcısı yönetimi ile servis emri oluşturma, listeleme, detay, durum değiştirme, teknisyene atama ve teknisyenin kendi iş listesi tamamlanmıştır. Tüm hata cevapları ProblemDetails formatında döner. Domain kuralları unit testlerle, endpoint'ler gerçek PostgreSQL üzerinde çalışan integration testleriyle doğrulanır. Sıradaki adım Docker ve CI'dır.
 
 ## İçindekiler
 
@@ -290,6 +290,10 @@ Bu bölüm, repodaki mevcut geliştirme durumunu özetler.
 - [x] xUnit ile Domain unit testleri (veritabanı ve ağ bağlantısı gerektirmez).
 - [x] Servis durumu geçiş kuralları: geçerli/geçersiz geçişler, geçmiş kaydı, `DeliveredAt`, son durumlar.
 - [x] Teknisyen atama kuralları: ilk atama, yeniden atama, aynı teknisyen, kapanmış servis, `IsAssignedTo`.
+- [x] Integration test altyapısı: `WebApplicationFactory` + Testcontainers PostgreSQL + test kimlik doğrulaması.
+- [x] Customers API integration testleri (401/403/400/404/409, oluşturma ve silme).
+- [x] ServiceOrders API integration testleri: oluşturma, geçersiz istekler, durum geçişleri, kaynak bazlı 403, yeniden atamada veritabanında tek aktif atama, teknisyenin iş listesi.
+- [x] Users API integration testleri: oluşturma, Identity hataları, rol filtresi, yetkiler.
 
 ### Proje ve Geliştirme Araçları
 
@@ -489,15 +493,20 @@ Testleri çalıştırmak için (repo kökünden):
 dotnet test backend/FixTrack.slnx
 ```
 
-Testler `backend/tests/FixTrack.Tests` projesindedir:
+İki test projesi vardır:
 
-| Klasör / dosya | Kapsam |
-|---|---|
-| `Domain/ServiceOrderStatusTests.cs` | Servis durumu geçiş kuralları |
-| `Domain/ServiceOrderAssignmentTests.cs` | Teknisyen atama kuralları |
-| `Domain/ServiceOrderTestData.cs` | Testlerde kullanılan ortak servis kaydı verisi |
+| Proje | Tür | Gereksinim |
+|---|---|---|
+| `backend/tests/FixTrack.Tests` | Unit test (Domain kuralları) | Yok; birkaç saniyede çalışır |
+| `backend/tests/FixTrack.IntegrationTests` | Integration test (API uçtan uca) | **Docker çalışıyor olmalı** (geçici PostgreSQL konteyneri başlatılır) |
 
-Unit testler veritabanı gerektirmez ve birkaç saniyede çalışır. Endpoint'leri uçtan uca test eden integration testleri yol haritasında Faz 3'tedir.
+Sadece unit testleri çalıştırmak için:
+
+```powershell
+dotnet test backend/tests/FixTrack.Tests
+```
+
+Integration testleri API'yi test içinde ayağa kaldırır, Docker'da geçici bir PostgreSQL başlatıp migration'ları uygular ve istekleri gerçek middleware zincirinden (yetkilendirme, doğrulama, ProblemDetails) geçirir. OAuth akışı yerine test başlıklarıyla (`X-Test-UserId`, `X-Test-Role`) kimlik verilir. Konteyner test bitince silinir.
 
 ## Git İş Akışı
 

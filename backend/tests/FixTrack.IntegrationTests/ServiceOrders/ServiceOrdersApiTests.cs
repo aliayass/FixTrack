@@ -1,0 +1,266 @@
+using System.Net;
+using System.Net.Http.Json;
+using FixTrack.Application.DTOs.ServiceOrders;
+using FixTrack.IntegrationTests.Infrastructure;
+using FixTrack.Infrastructure.Persistence;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace FixTrack.IntegrationTests.ServiceOrders;
+
+[Collection(ApiCollection.Name)]
+public class ServiceOrdersApiTests
+{
+    private readonly FixTrackApiFactory _factory;
+    private readonly HttpClient _admin;
+
+    public ServiceOrdersApiTests(FixTrackApiFactory factory)
+    {
+        _factory = factory;
+        _admin = factory.CreateClientAs("Admin");
+    }
+
+    // ---------- Oluşturma ----------
+
+    [Fact]
+    public async Task Create_ValidRequest_Returns201WithReceivedStatusAndFirstHistory()
+    {
+        var serviceOrder = await _admin.CreateServiceOrderAsync();
+
+        Assert.Equal("Received", serviceOrder.Status);
+        Assert.Equal("Test Müşteri", serviceOrder.CustomerFullName);
+
+        var history = Assert.Single(serviceOrder.StatusHistories);
+        Assert.Null(history.PreviousStatus);
+        Assert.Equal("Received", history.NewStatus);
+    }
+
+    [Fact]
+    public async Task Create_UnknownCustomer_Returns404()
+    {
+        var response = await _admin.PostAsJsonAsync("/api/ServiceOrders", new CreateServiceOrderRequest
+        {
+            CustomerId = Guid.NewGuid(),
+            DeviceType = "Laptop",
+            Brand = "TestBrand",
+            Model = "TestModel",
+            PhysicalCondition = "Çizik yok",
+            CustomerComplaint = "Açılmıyor"
+        });
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Create_MissingCustomerId_Returns400()
+    {
+        // customerId alanı hiç gönderilmiyor.
+        var response = await _admin.PostAsJsonAsync("/api/ServiceOrders", new
+        {
+            deviceType = "Laptop",
+            brand = "TestBrand",
+            model = "TestModel",
+            physicalCondition = "Çizik yok",
+            customerComplaint = "Açılmıyor"
+        });
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    // ---------- Listeleme ----------
+
+    [Fact]
+    public async Task GetAll_InvalidStatusQuery_Returns400ValidationProblem()
+    {
+        var response = await _admin.GetAsync("/api/ServiceOrders?status=99");
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+
+        var problem = await response.Content.ReadFromJsonAsync<ValidationProblemDetails>();
+        Assert.Contains("status", problem!.Errors.Keys);
+    }
+
+    // ---------- Durum değiştirme ----------
+
+    [Fact]
+    public async Task ChangeStatus_ValidTransition_Returns200AndAddsHistory()
+    {
+        var serviceOrder = await _admin.CreateServiceOrderAsync();
+
+        var response = await _admin.ChangeStatusAsync(serviceOrder.ServiceOrderId, "Diagnosed", "Ekran arızalı");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        var updated = await response.Content.ReadFromJsonAsync<ServiceOrderResponse>();
+        Assert.Equal("Diagnosed", updated!.Status);
+        Assert.Equal(2, updated.StatusHistories.Count);
+        Assert.Equal("Received", updated.StatusHistories[1].PreviousStatus);
+    }
+
+    [Fact]
+    public async Task ChangeStatus_InvalidTransition_Returns409ProblemDetailsAndWritesNothing()
+    {
+        var serviceOrder = await _admin.CreateServiceOrderAsync();
+
+        var response = await _admin.ChangeStatusAsync(serviceOrder.ServiceOrderId, "Delivered");
+
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+
+        var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>();
+        Assert.Equal("Invalid status transition.", problem!.Title);
+
+        // Başarısız istek veritabanına geçmiş kaydı yazmamalı.
+        var current = await _admin.GetFromJsonAsync<ServiceOrderResponse>(
+            $"/api/ServiceOrders/{serviceOrder.ServiceOrderId}");
+        Assert.Equal("Received", current!.Status);
+        Assert.Single(current.StatusHistories);
+    }
+
+    [Theory]
+    [InlineData("{ \"newStatus\": 99 }")]
+    [InlineData("{ \"newStatus\": \"Foo\" }")]
+    [InlineData("{ }")]
+    public async Task ChangeStatus_InvalidBody_Returns400(string body)
+    {
+        var serviceOrder = await _admin.CreateServiceOrderAsync();
+
+        var response = await _admin.PatchAsync(
+            $"/api/ServiceOrders/{serviceOrder.ServiceOrderId}/status",
+            new StringContent(body, System.Text.Encoding.UTF8, "application/json"));
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task ChangeStatus_TechnicianNotAssigned_Returns403ProblemDetails()
+    {
+        var serviceOrder = await _admin.CreateServiceOrderAsync();
+        var otherTechnician = _factory.CreateClientAs("Technician");
+
+        var response = await otherTechnician.ChangeStatusAsync(serviceOrder.ServiceOrderId, "Diagnosed");
+
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+
+        var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>();
+        Assert.Equal("Access denied.", problem!.Title);
+    }
+
+    [Fact]
+    public async Task ChangeStatus_AssignedTechnician_Returns200()
+    {
+        var serviceOrder = await _admin.CreateServiceOrderAsync();
+        var technicianId = await _admin.CreateUserAsync("Technician");
+        (await _admin.AssignTechnicianAsync(serviceOrder.ServiceOrderId, technicianId)).EnsureSuccessStatusCode();
+
+        var technician = _factory.CreateClientAs("Technician", technicianId);
+        var response = await technician.ChangeStatusAsync(serviceOrder.ServiceOrderId, "Diagnosed");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+
+    // ---------- Atama ----------
+
+    [Fact]
+    public async Task Assign_Reassign_ClosesPreviousAndKeepsSingleActiveAssignment()
+    {
+        var serviceOrder = await _admin.CreateServiceOrderAsync();
+        var technician1 = await _admin.CreateUserAsync("Technician");
+        var technician2 = await _admin.CreateUserAsync("Technician");
+
+        (await _admin.AssignTechnicianAsync(serviceOrder.ServiceOrderId, technician1)).EnsureSuccessStatusCode();
+        var response = await _admin.AssignTechnicianAsync(serviceOrder.ServiceOrderId, technician2);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        var updated = await response.Content.ReadFromJsonAsync<ServiceOrderResponse>();
+        Assert.Equal(technician2, updated!.AssignedTechnicianId);
+
+        // Veritabanını doğrudan kontrol et: eski atama kapalı, tek aktif atama var.
+        using var scope = _factory.Services.CreateScope();
+        var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+        var assignments = await dbContext.ServiceOrderAssignments
+            .Where(a => a.ServiceOrderId == serviceOrder.ServiceOrderId)
+            .ToListAsync();
+
+        Assert.Equal(2, assignments.Count);
+        Assert.NotNull(assignments.Single(a => a.TechnicianId == technician1).UnassignedAt);
+        Assert.Null(assignments.Single(a => a.TechnicianId == technician2).UnassignedAt);
+    }
+
+    [Fact]
+    public async Task Assign_SameTechnicianAgain_Returns409()
+    {
+        var serviceOrder = await _admin.CreateServiceOrderAsync();
+        var technicianId = await _admin.CreateUserAsync("Technician");
+        (await _admin.AssignTechnicianAsync(serviceOrder.ServiceOrderId, technicianId)).EnsureSuccessStatusCode();
+
+        var response = await _admin.AssignTechnicianAsync(serviceOrder.ServiceOrderId, technicianId);
+
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Assign_UserIsNotTechnician_Returns400()
+    {
+        var serviceOrder = await _admin.CreateServiceOrderAsync();
+        var receptionistId = await _admin.CreateUserAsync("Receptionist");
+
+        var response = await _admin.AssignTechnicianAsync(serviceOrder.ServiceOrderId, receptionistId);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+
+        var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>();
+        Assert.Equal("Invalid technician.", problem!.Title);
+    }
+
+    [Fact]
+    public async Task Assign_AsTechnician_Returns403()
+    {
+        var serviceOrder = await _admin.CreateServiceOrderAsync();
+        var technician = _factory.CreateClientAs("Technician");
+
+        var response = await technician.AssignTechnicianAsync(serviceOrder.ServiceOrderId, Guid.NewGuid());
+
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+    }
+
+    // ---------- Teknisyenin iş listesi ----------
+
+    [Fact]
+    public async Task GetMy_ReturnsOnlyActiveOrdersAssignedToTechnician_OldestFirst()
+    {
+        var technician1 = await _admin.CreateUserAsync("Technician");
+        var technician2 = await _admin.CreateUserAsync("Technician");
+
+        var first = await _admin.CreateServiceOrderAsync();
+        var second = await _admin.CreateServiceOrderAsync();
+        var reassigned = await _admin.CreateServiceOrderAsync();
+        var canceled = await _admin.CreateServiceOrderAsync();
+
+        foreach (var order in new[] { first, second, reassigned, canceled })
+        {
+            (await _admin.AssignTechnicianAsync(order.ServiceOrderId, technician1)).EnsureSuccessStatusCode();
+        }
+
+        (await _admin.AssignTechnicianAsync(reassigned.ServiceOrderId, technician2)).EnsureSuccessStatusCode();
+        (await _admin.ChangeStatusAsync(canceled.ServiceOrderId, "Canceled")).EnsureSuccessStatusCode();
+
+        var technicianClient = _factory.CreateClientAs("Technician", technician1);
+        var myOrders = await technicianClient.GetFromJsonAsync<List<ServiceOrderListItemResponse>>(
+            "/api/ServiceOrders/my");
+
+        Assert.Equal(
+            new[] { first.ServiceOrderId, second.ServiceOrderId },
+            myOrders!.Select(o => o.ServiceOrderId));
+    }
+
+    [Fact]
+    public async Task GetMy_AsAdmin_Returns403()
+    {
+        var response = await _admin.GetAsync("/api/ServiceOrders/my");
+
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+    }
+}

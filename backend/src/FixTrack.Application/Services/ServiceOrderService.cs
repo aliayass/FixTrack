@@ -33,9 +33,12 @@ public class ServiceOrderService : IServiceOrderService
         Guid createdByUserId,
         CancellationToken cancellationToken = default)
     {
+        // [Required] doğrulaması sayesinde bu noktada null olamaz.
+        var customerId = request.CustomerId!.Value;
+
         // 1. Müşteri var mı?
         var customer = await _customerRepository.GetByIdAsync(
-            request.CustomerId,
+            customerId,
             cancellationToken);
 
         if (customer is null)
@@ -47,7 +50,7 @@ public class ServiceOrderService : IServiceOrderService
         var serviceOrder = new ServiceOrder
         {
             ServiceNumber = GenerateServiceNumber(),
-            CustomerId = request.CustomerId,
+            CustomerId = customerId,
             Customer = customer,
             CreatedByUserId = createdByUserId,
             DeviceType = request.DeviceType,
