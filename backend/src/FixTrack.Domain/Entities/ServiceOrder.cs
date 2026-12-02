@@ -94,6 +94,11 @@ public class ServiceOrder
         return Assignments.FirstOrDefault(a => a.UnassignedAt is null);
     }
 
+    public bool IsAssignedTo(Guid technicianId)
+    {
+        return GetActiveAssignment()?.TechnicianId == technicianId;
+    }
+    
     public void AssignTechnician(Guid technicianId, Guid assignedByUserId)
     {
         if (Status is ServiceStatus.Delivered or ServiceStatus.Canceled)

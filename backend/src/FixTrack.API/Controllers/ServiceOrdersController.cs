@@ -123,12 +123,18 @@ public class ServiceOrdersController : ControllerBase
             return Unauthorized();
         }
 
+        // Admin ve Receptionist her servisin durumunu değiştirebilir;
+        // diğerleri (Technician) yalnızca kendisine atanmış servisi.
+        var canChangeAnyServiceOrder =
+            User.IsInRole("Admin") || User.IsInRole("Receptionist");
+
         try
         {
             var updatedServiceOrder = await _serviceOrderService.ChangeStatusAsync(
                 serviceOrderId,
                 request,
                 currentUserId,
+                canChangeAnyServiceOrder,
                 cancellationToken);
 
             if (updatedServiceOrder is null)
@@ -141,6 +147,10 @@ public class ServiceOrdersController : ControllerBase
         catch (InvalidStatusTransitionException exception)
         {
             return Conflict(exception.Message);
+        }
+        catch (ServiceOrderAccessDeniedException exception)
+        {
+            return StatusCode(StatusCodes.Status403Forbidden, exception.Message);
         }
     }
 

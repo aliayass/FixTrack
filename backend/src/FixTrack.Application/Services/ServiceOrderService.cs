@@ -133,6 +133,7 @@ public class ServiceOrderService : IServiceOrderService
     Guid serviceOrderId,
     ChangeServiceStatusRequest request,
     Guid changedByUserId,
+    bool canChangeAnyServiceOrder,
     CancellationToken cancellationToken = default)
     {
         var serviceOrder = await _serviceOrderRepository.GetByIdAsync(
@@ -142,6 +143,11 @@ public class ServiceOrderService : IServiceOrderService
         if (serviceOrder is null)
         {
             return null;
+        }
+
+        if (!canChangeAnyServiceOrder && !serviceOrder.IsAssignedTo(changedByUserId))
+        {
+            throw new ServiceOrderAccessDeniedException(serviceOrderId);
         }
 
         var previousStatus = serviceOrder.Status;
