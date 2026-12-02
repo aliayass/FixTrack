@@ -21,6 +21,7 @@ public class ServiceOrderRepository : IServiceOrderRepository
         return await _context.ServiceOrders
             .Include(x => x.Customer)
             .Include(x => x.StatusHistories.OrderBy(h => h.ChangedAt))
+            .Include(x => x.Assignments.Where(a => a.UnassignedAt == null))
             .FirstOrDefaultAsync(
                 x => x.ServiceOrderId == serviceOrderId,
                 cancellationToken);

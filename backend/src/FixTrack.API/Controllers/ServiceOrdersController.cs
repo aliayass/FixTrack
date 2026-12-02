@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 using OpenIddict.Validation.AspNetCore;
 using static OpenIddict.Abstractions.OpenIddictConstants;
 using FixTrack.Domain.Exceptions;
+using FixTrack.Application.Exceptions;
 
 namespace FixTrack.API.Controllers;
 
@@ -120,6 +121,44 @@ public class ServiceOrdersController : ControllerBase
             return Ok(updatedServiceOrder);
         }
         catch (InvalidStatusTransitionException exception)
+        {
+            return Conflict(exception.Message);
+        }
+    }
+
+    [HttpPost("{serviceOrderId:guid}/assignments")]
+    [Authorize(Roles = "Admin,Receptionist")]
+    public async Task<ActionResult<ServiceOrderResponse>> AssignTechnician(
+    Guid serviceOrderId,
+    AssignTechnicianRequest request,
+    CancellationToken cancellationToken)
+    {
+        if (!TryGetCurrentUserId(out var currentUserId))
+        {
+            _logger.LogWarning("Access token does not contain a valid subject claim.");
+            return Unauthorized();
+        }
+
+        try
+        {
+            var updatedServiceOrder = await _serviceOrderService.AssignTechnicianAsync(
+                serviceOrderId,
+                request,
+                currentUserId,
+                cancellationToken);
+
+            if (updatedServiceOrder is null)
+            {
+                return NotFound();
+            }
+
+            return Ok(updatedServiceOrder);
+        }
+        catch (InvalidTechnicianException exception)
+        {
+            return BadRequest(exception.Message);
+        }
+        catch (InvalidAssignmentException exception)
         {
             return Conflict(exception.Message);
         }

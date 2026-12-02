@@ -19,8 +19,14 @@ public interface IServiceOrderService
         CancellationToken cancellationToken = default);
 
     Task<ServiceOrderResponse?> ChangeStatusAsync(
-    Guid serviceOrderId,
-    ChangeServiceStatusRequest request,
-    Guid changedByUserId,
-    CancellationToken cancellationToken = default);
+        Guid serviceOrderId,
+        ChangeServiceStatusRequest request,
+        Guid changedByUserId,
+        CancellationToken cancellationToken = default);
+
+    Task<ServiceOrderResponse?> AssignTechnicianAsync(
+        Guid serviceOrderId,
+        AssignTechnicianRequest request,
+        Guid assignedByUserId,
+        CancellationToken cancellationToken = default);
 }

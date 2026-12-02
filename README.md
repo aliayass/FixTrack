@@ -2,7 +2,7 @@
 
 **FixTrack**, teknik servis ve onarım süreçlerini takip etmek için geliştirilen bir web uygulamasıdır. Projenin amacı; müşteri ve cihaz kayıtlarını, servis emirlerini, teknisyen atamalarını ve servis durum geçmişini tek bir sistem üzerinden yönetebilen, katmanlı mimariye sahip ve ileride genişletilebilecek bir uygulama ortaya çıkarmaktır.
 
-Proje şu anda geliştirme aşamasındadır. Katmanlı backend altyapısı, Customer CRUD API'si, OAuth 2.0 tabanlı kimlik doğrulama ile rol bazlı yetkilendirme servis emri oluşturma, listeleme, detay ve durum değiştirme ile personel kullanıcısı yönetimi tamamlanmıştır. Sıradaki adım servis emrinin teknisyene atanmasıdır.
+Proje şu anda geliştirme aşamasındadır. Katmanlı backend altyapısı, Customer CRUD API'si, OAuth 2.0 tabanlı kimlik doğrulama ve rol bazlı yetkilendirme, personel kullanıcısı yönetimi ile servis emri oluşturma, listeleme, detay, durum değiştirme ve teknisyene atama tamamlanmıştır. Sıradaki adım teknisyenin kendisine atanan servisleri görmesidir.
 
 ## İçindekiler
 
@@ -248,7 +248,11 @@ Bu bölüm, repodaki mevcut geliştirme durumunu özetler.
 - [x] Durum geçiş kuralları `ServiceOrder` entity'sinde tanımlandı; `Status` yalnızca `ChangeStatus` metoduyla değişir ve her geçiş geçmişe yazılır.
 - [x] Kurala aykırı geçiş `409 Conflict` döner; `Delivered` olunca `DeliveredAt` doldurulur.
 - [x] JSON'da enum değerleri isimle gönderilir (`"Diagnosed"`); sayısal değerler reddedilir.
-- [x] `ServiceOrdersController` ile `GET`, `GET {id}`, `POST` ve `PATCH {id}/status` endpoint'leri eklendi.
+- [x] Servis emri teknisyene atanabilir; yeniden atamada eski atama kapatılır (`UnassignedAt`), geçmiş korunur.
+- [x] Tek aktif atama kuralı hem Domain'de (`AssignTechnician`) hem veritabanında (filtreli unique index) korunur.
+- [x] Atanan kullanıcının Technician rolünde olduğu, Application katmanındaki `IUserRoleService` soyutlamasıyla kontrol edilir.
+- [x] Servis detayında aktif teknisyen (`assignedTechnicianId`) döner.
+- [x] `ServiceOrdersController` ile `GET`, `GET {id}`, `POST`, `PATCH {id}/status` ve `POST {id}/assignments` endpoint'leri eklendi.
 
 #### Servis durumu geçişleri
 
@@ -432,6 +436,7 @@ Başlangıç Admin hesabı, User Secrets'taki `BootstrapAdmin:Email` ve `Bootstr
 | Listeleme / detay | ✅ | ✅ | ✅ |
 | Oluşturma | ✅ | ✅ | ❌ |
 | Durum değiştirme | ✅ | ✅ | ✅ |
+| Teknisyene atama | ✅ | ✅ | ❌ |
 
 ### Roller ve Users API yetkileri
 
