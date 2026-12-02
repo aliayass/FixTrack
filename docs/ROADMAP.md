@@ -18,7 +18,8 @@ Bu belge FixTrack'in geliştirme sırasını ve her özellikte izlenen çalışm
 | Servis durumu değiştirme (geçiş kuralları Domain'de) | ✅ |
 | Personel kullanıcısı oluşturma ve listeleme | ✅ |
 | Teknisyene atama | ✅ |
-| Teknisyenin kendisine atanan servisleri görmesi | ⏳ Sıradaki |
+| Teknisyenin kendisine atanan servisleri görmesi | ✅ |
+| Domain unit testleri | ⏳ Sıradaki |
 
 ---
 
@@ -80,20 +81,24 @@ Her madde ayrı issue, branch ve PR olarak ilerler.
 | 1.3 | Servis durumu değiştirme (+ geçmiş kaydı) | Durum geçiş kuralları | ✅ |
 | 1.4 | Personel kullanıcısı oluşturma ve listeleme (Admin) | `UserManager`, Identity hata sonuçları | ✅ |
 | 1.5 | Teknisyene atama | Tek aktif atama kuralı, unique index | ✅ |
-| 1.6 | Teknisyenin kendisine atanan servisleri görmesi | Token'dan kullanıcı kimliği okuma | |
+| 1.6 | Teknisyenin kendisine atanan servisleri görmesi | Token'dan kullanıcı kimliği okuma, kaynak bazlı yetkilendirme | ✅ |
 
-### Faz 2: Sağlamlaştırma
+### Faz 2: Domain unit testleri
 
-- [ ] Merkezi hata yönetimi (ProblemDetails)
-- [ ] İstek validasyonu (DataAnnotations)
-- [ ] Customer API'nin bu kurallarla gözden geçirilmesi
+Elle yapılan Postman testleri her özellikte uzadığı için unit testler sağlamlaştırmadan önceye alındı.
 
-### Faz 3: Otomatik testler
-
-- [ ] Unit test: kritik iş kuralları (ör. durum geçişleri, tek aktif atama)
-- [ ] Integration test: kritik endpoint'ler uçtan uca
+- [ ] Test projesinin hazırlanması
+- [ ] Durum geçiş kuralları (`ChangeStatus`)
+- [ ] Atama kuralları (`AssignTechnician`, `IsAssignedTo`)
 
 Hedef yüzde yüz coverage değil; en önemli kuralların korunmasıdır.
+
+### Faz 3: Sağlamlaştırma
+
+- [ ] Merkezi hata yönetimi (ProblemDetails); controller'lardaki `try/catch` blokları kaldırılır
+- [ ] İstek validasyonu (DataAnnotations)
+- [ ] Customer API'nin bu kurallarla gözden geçirilmesi
+- [ ] Integration test: kritik endpoint'ler uçtan uca
 
 ### Faz 4: Docker ve CI
 
