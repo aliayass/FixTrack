@@ -230,3 +230,10 @@ Bu belge projede alınan önemli gereksinim ve mimari kararlarını kısaca kayd
 - **Alternatifler:** `GET /api/Customers/{id}/service-orders` alt kaynağı: REST açısından geçerli, ama aynı sorgunun ikinci bir giriş noktası olurdu. Filtreler için ayrı bir parametre nesnesi (`ServiceOrderFilter`): iki filtre için gereksiz; filtre sayısı artarsa eklenir.
 - **Neden:** Filtre semantiği: koşula uyan kayıt yoksa sonuç boş listedir; 404 URL'deki kaynağın kendisi bulunamadığında kullanılır. `CustomerId` foreign key'i üzerinde EF'in oluşturduğu index olduğu için ek migration gerekmez.
 - **Nerede:** `ServiceOrderRepository.GetAllAsync`, `ServiceOrdersController.GetAll`.
+
+### K-33: React için ayrı public client ve CORS (Vite proxy değil)
+
+- **Karar:** React uygulaması için Postman'den ayrı bir OpenIddict client'ı (`fixtrack-spa`: public, PKCE zorunlu, redirect `http://localhost:5173/callback`) kaydedildi. Tarayıcının farklı origin'deki API'ye erişebilmesi için CORS kullanıldı; izin verilen origin'ler yapılandırmadan okunur (`Cors:AllowedOrigins`, sadece `appsettings.Development.json`'da tanımlı). `UseCors`, kimlik doğrulamadan önce çalışır. `AllowCredentials` kapalı: token header'da (Bearer) taşınır, cookie ile değil.
+- **Alternatifler:** (1) Vite proxy: tarayıcı tek origin görür, CORS gerekmez; ama OpenIddict'in issuer ve yönlendirme adresleri proxy arkasında karışır ve geliştirme ortamı production'dan farklılaşır. (2) Postman client'ına React adresini eklemek: bir istemcinin ayarını değiştirirken diğerini bozma riski.
+- **Neden:** SPA ile API'nin farklı adreslerde çalışması gerçek kurulumlarda yaygın; aynı ayar Docker'daki API için de geçerli. Ayar yoksa hiçbir origin'e izin verilmemesi güvenli varsayılandır. Public client'ta secret tutulamaz; kodun ele geçirilmesine karşı koruma PKCE ve kayıtlı redirect URI'lerdir.
+- **Nerede:** `OpenIddictClientSeeder` (`CreateOrUpdateAsync`), `Program.cs` (`AddCors`, `UseCors("Frontend")`), `appsettings.Development.json`.
