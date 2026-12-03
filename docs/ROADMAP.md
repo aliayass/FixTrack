@@ -146,8 +146,8 @@ Frontend'in temel ekranlarının ihtiyaç duyduğu ama backend'de olmayan verile
 
 | # | İş | Durum |
 |---|---|---|
-| 5c.1 | Backend: React için OpenIddict client; tarayıcı erişimi (CORS veya Vite proxy) | |
-| 5c.2 | Login: OIDC Authorization Code + PKCE (`MockAuthProvider` yerine) | |
+| 5c.1 | Backend: React için OpenIddict client (`fixtrack-spa`) ve CORS | ✅ |
+| 5c.2 | Login: OIDC Authorization Code + PKCE (`MockAuthProvider` yerine) | ⏳ |
 | 5c.3 | Ortak `fetch` katmanı: token, 401'de yeniden login, ProblemDetails hataları | |
 | 5c.4 | Müşteri ekranlarının bağlanması | |
 | 5c.5 | Servis, durum, atama, Tezgâhım, personel ekranlarının bağlanması | |

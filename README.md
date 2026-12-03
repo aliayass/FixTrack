@@ -480,7 +480,8 @@ Durum geçiş kuralları `src/lib/status.ts` içindeki `allowedTransitions`'ta, 
 - `src/api/*.ts`: Fonksiyon imzaları aynı kalır, içleri `fetch` çağrısına döner.
 - `src/auth/MockAuthProvider.tsx`: OIDC Authorization Code + PKCE ile çalışan bir provider ile değiştirilir.
 - `src/mocks/`: Entegrasyon bitince silinir.
-- Backend: SPA için ayrı bir OpenIddict client (redirect `http://localhost:5173/callback`) ve CORS ayarı.
+
+Backend tarafı hazır: `fixtrack-spa` client'ı (public, PKCE, redirect `http://localhost:5173/callback`) kayıtlı ve Development'ta `http://localhost:5173` origin'i için CORS açık (`appsettings.Development.json` → `Cors:AllowedOrigins`).
 
 ## Kimlik Doğrulama
 
