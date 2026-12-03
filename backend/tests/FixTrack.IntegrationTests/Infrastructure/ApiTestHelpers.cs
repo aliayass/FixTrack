@@ -51,10 +51,14 @@ public static class ApiTestHelpers
     /// Users API üzerinden gerçek bir Identity kullanıcısı oluşturur ve ID'sini döner.
     /// Atama gibi işlemler kullanıcının veritabanında gerçekten var olmasını gerektirir.
     /// </summary>
-    public static async Task<Guid> CreateUserAsync(this HttpClient adminClient, string role)
+    public static async Task<Guid> CreateUserAsync(
+        this HttpClient adminClient,
+        string role,
+        string fullName = "Test Personel")
     {
         var response = await adminClient.PostAsJsonAsync("/api/Users", new CreateUserRequest
         {
+            FullName = fullName,
             Email = $"{role.ToLowerInvariant()}-{Guid.NewGuid():N}@fixtrack.test",
             Password = TestPassword,
             Role = role
@@ -63,6 +67,21 @@ public static class ApiTestHelpers
         response.EnsureSuccessStatusCode();
 
         return (await response.Content.ReadFromJsonAsync<UserResponse>())!.UserId;
+    }
+
+    public static Task<HttpResponseMessage> UpdateUserAsync(
+        this HttpClient adminClient,
+        Guid userId,
+        string fullName,
+        string role,
+        bool isActive)
+    {
+        return adminClient.PutAsJsonAsync($"/api/Users/{userId}", new UpdateUserRequest
+        {
+            FullName = fullName,
+            Role = role,
+            IsActive = isActive
+        });
     }
 
     public static Task<HttpResponseMessage> ChangeStatusAsync(
