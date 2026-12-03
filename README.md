@@ -37,9 +37,9 @@ ASP.NET Core (.NET 10) ile Clean Architecture, OpenIddict ile OAuth 2.0 / OpenID
 - **Merkezi hata yönetimi:** Tüm hatalar ProblemDetails (RFC 7807) formatında; controller'larda `try/catch` yok. Frontend bu hataları Türkçe mesajlara çevirir.
 - **Veri bütünlüğü iki yerde:** "Tek aktif atama" kuralı hem Domain'de hem PostgreSQL'de filtreli unique index ile korunur.
 - **Testler:** 69 test. Domain unit testleri + gerçek PostgreSQL'e karşı (Testcontainers) uçtan uca API integration testleri.
-- **CI ve Docker:** Her PR'da build + tüm testler (GitHub Actions); multi-stage Dockerfile, root olmayan kullanıcı; `docker compose up` ile API + veritabanı + demo verisi.
+- **CI ve Docker:** Her PR'da backend build + tüm testler, frontend lint + tip kontrolü + build (GitHub Actions); multi-stage Dockerfile, root olmayan kullanıcı; `docker compose up` ile API + veritabanı + demo verisi.
 
-Her kararın gerekçesi ve alternatifleri: [docs/DECISIONS.md](docs/DECISIONS.md) (K-01 … K-38).
+Her kararın gerekçesi ve alternatifleri: [docs/DECISIONS.md](docs/DECISIONS.md) (K-01 … K-39).
 
 ## Mimari
 

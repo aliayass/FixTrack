@@ -275,3 +275,11 @@ Bu belge projede alınan önemli gereksinim ve mimari kararlarını kısaca kayd
 - **Neden:** Repoyu klonlayan herkes `docker compose up` ile dolu ve anlamlı bir uygulama görür (portfolio, ekran görüntüleri, demo). Veri iş kurallarından geçtiği için tutarlıdır. Mevcut veriye dokunmadığı için güvenlidir.
 - **Sınır:** Yalnızca Development. Integration testleri `Testing` ortamında çalıştığı için etkilenmez.
 - **Nerede:** `Infrastructure/Identity/DemoDataSeeder.cs`, `Program.cs`, `docker-compose.yml`, `.env.example`.
+
+### K-39: Frontend için ayrı CI job'ı: lint + tip kontrolü + build
+
+- **Karar:** `ci.yml`'a backend job'ıyla paralel çalışan bir `frontend` job'ı eklendi: Node 24, `npm ci` → `npm run lint` → `npm run build` (`tsc -b` tip kontrolünü de yapar). Mevcut `build-and-test` job'ının adı değiştirilmedi. `paths` filtresi kullanılmadı; her PR'da iki job da çalışır.
+- **Alternatifler:** (1) Ayrı bir workflow dosyası: aynı tetikleyiciler iki yerde tekrar eder. (2) `paths: frontend/**` filtresi: required check olarak işaretlenen job, filtrelenen PR'larda hiç başlamaz ve PR "bekliyor" durumunda kalır.
+- **Neden:** Tip hatası veya lint ihlali olan frontend kodu `main`'e girmeden PR ekranında görünür. `npm ci` lock dosyasına birebir uyar; `setup-node` npm önbelleğini lock dosyasının hash'ine göre saklar.
+- **Sınır:** Frontend'de henüz test yok; eklendiğinde job'a `npm test` adımı yeterli.
+- **Nerede:** `.github/workflows/ci.yml` (`frontend` job'ı).
