@@ -32,9 +32,17 @@ public static class ApiTestHelpers
     {
         var customer = await client.CreateCustomerAsync();
 
+        return await client.CreateServiceOrderAsync(customer.CustomerId);
+    }
+
+    /// <summary>Var olan bir müşteri için servis kaydı oluşturur.</summary>
+    public static async Task<ServiceOrderResponse> CreateServiceOrderAsync(
+        this HttpClient client,
+        Guid customerId)
+    {
         var response = await client.PostAsJsonAsync("/api/ServiceOrders", new CreateServiceOrderRequest
         {
-            CustomerId = customer.CustomerId,
+            CustomerId = customerId,
             DeviceType = "Laptop",
             Brand = "TestBrand",
             Model = "TestModel",

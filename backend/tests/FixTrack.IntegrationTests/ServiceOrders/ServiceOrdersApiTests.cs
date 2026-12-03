@@ -81,6 +81,59 @@ public class ServiceOrdersApiTests
         Assert.Contains("status", problem!.Errors.Keys);
     }
 
+    [Fact]
+    public async Task GetAll_ByCustomerId_ReturnsOnlyThatCustomersOrders()
+    {
+        var customer = await _admin.CreateCustomerAsync("Geçmişi Olan Müşteri");
+        var first = await _admin.CreateServiceOrderAsync(customer.CustomerId);
+        var second = await _admin.CreateServiceOrderAsync(customer.CustomerId);
+        var otherCustomersOrder = await _admin.CreateServiceOrderAsync();
+
+        var list = await _admin.GetFromJsonAsync<List<ServiceOrderListItemResponse>>(
+            $"/api/ServiceOrders?customerId={customer.CustomerId}");
+
+        // En yeni üstte (genel listedeki sıralama korunur).
+        Assert.Equal(
+            new[] { second.ServiceOrderId, first.ServiceOrderId },
+            list!.Select(o => o.ServiceOrderId));
+        Assert.DoesNotContain(list!, o => o.ServiceOrderId == otherCustomersOrder.ServiceOrderId);
+    }
+
+    [Fact]
+    public async Task GetAll_ByCustomerIdAndStatus_AppliesBothFilters()
+    {
+        var customer = await _admin.CreateCustomerAsync();
+        var received = await _admin.CreateServiceOrderAsync(customer.CustomerId);
+        var canceled = await _admin.CreateServiceOrderAsync(customer.CustomerId);
+        (await _admin.ChangeStatusAsync(canceled.ServiceOrderId, "Canceled")).EnsureSuccessStatusCode();
+
+        var list = await _admin.GetFromJsonAsync<List<ServiceOrderListItemResponse>>(
+            $"/api/ServiceOrders?customerId={customer.CustomerId}&status=Canceled");
+
+        var item = Assert.Single(list!);
+        Assert.Equal(canceled.ServiceOrderId, item.ServiceOrderId);
+        Assert.NotEqual(received.ServiceOrderId, item.ServiceOrderId);
+    }
+
+    [Fact]
+    public async Task GetAll_UnknownCustomerId_Returns200EmptyList()
+    {
+        var response = await _admin.GetAsync($"/api/ServiceOrders?customerId={Guid.NewGuid()}");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        var list = await response.Content.ReadFromJsonAsync<List<ServiceOrderListItemResponse>>();
+        Assert.Empty(list!);
+    }
+
+    [Fact]
+    public async Task GetAll_InvalidCustomerIdFormat_Returns400()
+    {
+        var response = await _admin.GetAsync("/api/ServiceOrders?customerId=abc");
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
     // ---------- Durum değiştirme ----------
 
     [Fact]
