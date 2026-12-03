@@ -1,6 +1,8 @@
 .env
 .env.*
 !.env.example
+# Frontend'in geliştirme ayarı: sadece API adresi, gizli değer içermez.
+!frontend/.env.development
 
 # .NET build outputs
 **/bin/

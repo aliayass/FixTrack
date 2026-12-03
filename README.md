@@ -111,7 +111,9 @@ Aşağıdaki özellikler ürünün hedeflenen davranışlarını gösterir. Tama
 - **Tailwind CSS 4** – Stil (açık/koyu tema, atölye/iş emri görsel dili, IBM Plex yazı tipleri).
 - **React Router** – Sayfa yönlendirme.
 
-Frontend şu an örnek (mock) veriyle çalışır; API'ye henüz bağlı değildir. Ayrıntılar: [Frontend](#frontend).
+- **oidc-client-ts / react-oidc-context** – OIDC giriş (Authorization Code + PKCE).
+
+Giriş gerçek; ekran verileri henüz örnek (mock) veridir. Ayrıntılar: [Frontend](#frontend).
 
 ## Mimari
 
@@ -429,11 +431,11 @@ Bu komut named volume içindeki PostgreSQL verisini korur. **`docker compose dow
 
 ## Frontend
 
-React arayüzü `frontend/` klasöründedir. Şu an **statik tasarım** aşamasındadır: ekranlar backend'e bağlanmadan `src/mocks/data.ts` içindeki örnek veriyle çalışır. Oluşturma, düzenleme ve silme işlemleri sadece tarayıcı belleğinde yapılır; sayfa yenilenince veri sıfırlanır.
+React arayüzü `frontend/` klasöründedir. **Giriş gerçektir** (OIDC Authorization Code + PKCE, `oidc-client-ts`); ekranlardaki veriler ise henüz `src/mocks/data.ts` içindeki örnek veridir ve API'ye bağlanma adımları sürüyor (ROADMAP → 5c).
 
 ### Çalıştırma
 
-Gereksinim: Node.js 20+. Komutlar `frontend` klasörünün içinden çalıştırılır:
+Gereksinim: Node.js 20+ ve çalışan API (`dotnet run --launch-profile https` → `https://localhost:7157`). Komutlar `frontend` klasörünün içinden çalıştırılır:
 
 ```powershell
 cd frontend
@@ -441,7 +443,7 @@ npm install
 npm run dev
 ```
 
-Uygulama `http://localhost:5173` adresinde açılır. Giriş ekranında Yönetici, Resepsiyon veya Teknisyen rolü seçilerek menü ve yetkilerin role göre nasıl değiştiği denenebilir.
+Uygulama `http://localhost:5173` adresinde açılır. "Giriş yap" FixTrack'in (API'nin) giriş sayfasına yönlendirir; girişten sonra `/callback` üzerinden uygulamaya dönülür. API adresi `frontend/.env.development` dosyasındaki `VITE_API_URL` ile verilir (Docker ile: `http://localhost:8080`).
 
 Diğer komutlar: `npm run build` (tip kontrolü + production build), `npm run lint`.
 
@@ -449,7 +451,7 @@ Diğer komutlar: `npm run build` (tip kontrolü + production build), `npm run li
 
 | Ekran | Roller | Backend |
 |---|---|---|
-| Giriş | Herkes | Mock (rol seçerek) → OIDC + PKCE ile değişecek |
+| Giriş / çıkış | Herkes | Var (OIDC + PKCE, `/connect/logout`) |
 | Atölye panosu: durum sütunları, askı etiketleri, gün sayacı | Herkes | Var |
 | Servis defteri: liste, durum filtresi, arama | Herkes | Var |
 | Cihaz kabul formu (canlı fiş önizleme) | Admin, Resepsiyon | Var |
@@ -478,10 +480,11 @@ Durum geçiş kuralları `src/lib/status.ts` içindeki `allowedTransitions`'ta, 
 ### API entegrasyonunda değişecek yerler
 
 - `src/api/*.ts`: Fonksiyon imzaları aynı kalır, içleri `fetch` çağrısına döner.
-- `src/auth/MockAuthProvider.tsx`: OIDC Authorization Code + PKCE ile çalışan bir provider ile değiştirilir.
 - `src/mocks/`: Entegrasyon bitince silinir.
 
-Backend tarafı hazır: `fixtrack-spa` client'ı (public, PKCE, redirect `http://localhost:5173/callback`) kayıtlı ve Development'ta `http://localhost:5173` origin'i için CORS açık (`appsettings.Development.json` → `Cors:AllowedOrigins`).
+Hazır olanlar:
+- Backend: `fixtrack-spa` client'ı (public, PKCE, redirect `http://localhost:5173/callback`, çıkış dönüşü `/login`) ve Development'ta `http://localhost:5173` için CORS (`appsettings.Development.json` → `Cors:AllowedOrigins`).
+- Frontend: `src/auth/OidcAuthProvider.tsx` (oturum), `src/auth/oidcConfig.ts` (ayarlar), `src/pages/CallbackPage.tsx` (giriş dönüşü). Token'lar `sessionStorage`'da; access token süresi dolmadan refresh token ile yenilenir.
 
 ## Kimlik Doğrulama
 

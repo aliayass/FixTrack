@@ -70,6 +70,7 @@ builder.Services.AddOpenIddict()
         // Endpoint adresleri
         options.SetAuthorizationEndpointUris("/connect/authorize");
         options.SetTokenEndpointUris("/connect/token");
+        options.SetEndSessionEndpointUris("/connect/logout");
 
         // Desteklenen OAuth akışları
         options.AllowAuthorizationCodeFlow();
@@ -82,6 +83,7 @@ builder.Services.AddOpenIddict()
         options.RegisterScopes(
             "openid",
             "profile",
+            "email",
             "roles",
             "offline_access");
 
@@ -98,7 +100,8 @@ builder.Services.AddOpenIddict()
         // aktif olduğu ve güncel rolleri AuthorizationController.Exchange içinde kontrol edilir.
         var aspNetCore = options.UseAspNetCore()
             .EnableAuthorizationEndpointPassthrough()
-            .EnableTokenEndpointPassthrough();
+            .EnableTokenEndpointPassthrough()
+            .EnableEndSessionEndpointPassthrough();
 
         // Konteynerde HTTPS yok. HTTP'yi sadece Development'ta kabul et;
         // production'da token'lar asla HTTP üzerinden taşınmamalı.

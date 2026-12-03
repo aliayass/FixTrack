@@ -2,11 +2,19 @@ import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import type { Role } from '../types'
 import { useAuth } from './AuthContext'
 import { EmptyState } from '../components/ui/EmptyState'
+import { PageLoader } from '../components/ui/Spinner'
 
 // Giriş yapılmamışsa login sayfasına yönlendirir; dönüşte aynı sayfaya gelinir.
 export function RequireAuth() {
-  const { user } = useAuth()
+  const { user, isLoading } = useAuth()
   const location = useLocation()
+
+  // Sayfa yenilendiğinde kayıtlı oturum okunurken kullanıcı bir an "yok" görünür;
+  // bu sırada login'e atılmasın.
+  if (isLoading) {
+    return <PageLoader label="Oturum kontrol ediliyor…" />
+  }
+
   if (!user) {
     return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />
   }

@@ -133,6 +133,23 @@ public class AuthorizationController : Controller
             OpenIddictServerAspNetCoreDefaults.AuthenticationScheme);
     }
 
+    /// <summary>
+    /// End session (çıkış) endpoint'i: API'deki cookie oturumunu kapatır ve istemcinin
+    /// kayıtlı post_logout_redirect_uri adresine döner. Yalnızca token'ı silmek yetmez;
+    /// cookie açık kalırsa bir sonraki girişte şifre sorulmaz.
+    /// </summary>
+    [HttpGet("~/connect/logout")]
+    [HttpPost("~/connect/logout")]
+    [IgnoreAntiforgeryToken]
+    public async Task<IActionResult> Logout()
+    {
+        await _signInManager.SignOutAsync();
+
+        return SignOut(
+            authenticationSchemes: OpenIddictServerAspNetCoreDefaults.AuthenticationScheme,
+            properties: new AuthenticationProperties { RedirectUri = "/" });
+    }
+
     /// <summary>OpenIddict'in token'lara yazacağı kimliği güncel kullanıcı bilgisinden oluşturur.</summary>
     private async Task<ClaimsIdentity> CreateIdentityAsync(
         ApplicationUser user,
@@ -148,9 +165,16 @@ public class AuthorizationController : Controller
             Claims.Subject,
             await _userManager.GetUserIdAsync(user));
 
+        // Arayüzde gösterilecek ad: ad soyad; tanımlanmamışsa e-posta.
         identity.SetClaim(
             Claims.Name,
-            await _userManager.GetUserNameAsync(user));
+            string.IsNullOrWhiteSpace(user.FullName)
+                ? await _userManager.GetUserNameAsync(user)
+                : user.FullName);
+
+        identity.SetClaim(
+            Claims.Email,
+            await _userManager.GetEmailAsync(user));
 
         identity.SetClaims(
             Claims.Role,
@@ -201,6 +225,16 @@ public class AuthorizationController : Controller
                 yield return Destinations.AccessToken;
 
                 if (claim.Subject!.HasScope(Scopes.Roles))
+                {
+                    yield return Destinations.IdentityToken;
+                }
+
+                yield break;
+
+            case Claims.Email:
+                yield return Destinations.AccessToken;
+
+                if (claim.Subject!.HasScope(Scopes.Email))
                 {
                     yield return Destinations.IdentityToken;
                 }
