@@ -37,6 +37,7 @@ public static class OpenIddictClientSeeder
                 Permissions.ResponseTypes.Code,
 
                 Permissions.Scopes.Profile,
+                Permissions.Scopes.Email,
                 Permissions.Scopes.Roles
             },
 
@@ -58,10 +59,17 @@ public static class OpenIddictClientSeeder
                 new Uri("http://localhost:5173/callback")
             },
 
+            // Çıkıştan sonra yalnızca bu adrese dönülebilir.
+            PostLogoutRedirectUris =
+            {
+                new Uri("http://localhost:5173/login")
+            },
+
             Permissions =
             {
                 Permissions.Endpoints.Authorization,
                 Permissions.Endpoints.Token,
+                Permissions.Endpoints.EndSession,
 
                 Permissions.GrantTypes.AuthorizationCode,
                 Permissions.GrantTypes.RefreshToken,
@@ -69,6 +77,7 @@ public static class OpenIddictClientSeeder
                 Permissions.ResponseTypes.Code,
 
                 Permissions.Scopes.Profile,
+                Permissions.Scopes.Email,
                 Permissions.Scopes.Roles
             },
 
