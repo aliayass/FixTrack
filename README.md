@@ -113,7 +113,7 @@ Aşağıdaki özellikler ürünün hedeflenen davranışlarını gösterir. Tama
 
 - **oidc-client-ts / react-oidc-context** – OIDC giriş (Authorization Code + PKCE).
 
-Giriş ve müşteri ekranları gerçek API'ye bağlı; servis ve personel ekranları henüz örnek (mock) veriyle çalışır. Ayrıntılar: [Frontend](#frontend).
+Tüm ekranlar gerçek API'ye bağlıdır; teşhis/teklif ve müşteri onayı ekranları "Yakında" olarak işaretlidir. Ayrıntılar: [Frontend](#frontend).
 
 ## Mimari
 
@@ -431,7 +431,7 @@ Bu komut named volume içindeki PostgreSQL verisini korur. **`docker compose dow
 
 ## Frontend
 
-React arayüzü `frontend/` klasöründedir. **Giriş gerçektir** (OIDC Authorization Code + PKCE, `oidc-client-ts`) ve **müşteri ekranları gerçek API'ye bağlıdır**. Servis ve personel ekranları henüz `src/mocks/data.ts` içindeki örnek veriyle çalışır (ROADMAP → 5c.5). Geçiş döneminde müşteri kartındaki servis geçmişi boş görünür ve cihaz kabul formu gerçek müşteriyi mock serviste bulamayabilir.
+React arayüzü `frontend/` klasöründedir. Giriş gerçektir (OIDC Authorization Code + PKCE, `oidc-client-ts`) ve **tüm ekranlar gerçek API ile çalışır**; mock veri kaldırılmıştır. Teşhis/teklif ve müşteri onayı ekranları tasarımda durur ama backend'i olmadığı için "Yakında" olarak işaretli ve kapalıdır.
 
 Tüm API çağrıları `src/api/http.ts` içindeki `apiFetch` fonksiyonundan geçer: API adresini ve access token'ı ekler, ProblemDetails hatalarını `ApiError`'a çevirir, 401'de yeniden girişe yönlendirir. Backend'in İngilizce hata başlıkları `src/api/errors.ts` içinde Türkçe mesajlara çevrilir.
 
@@ -464,27 +464,13 @@ Diğer komutlar: `npm run build` (tip kontrolü + production build), `npm run li
 | Müşteriler: liste, arama, ekle/düzenle/sil | Herkes görür; düzenleme Admin, Resepsiyon; silme Admin | Var |
 | Personel: hesap açma, rol, düzenleme, aktif/pasif | Admin | Var |
 | Müşteri kartı: servis geçmişi | Herkes | Var (`?customerId=`) |
-| Teşhis ve fiyat teklifi | Admin, Teknisyen | **Yok** |
-| Müşteri kararı (onay/red) | Admin, Resepsiyon | **Yok** |
+| Teşhis ve fiyat teklifi | Admin, Teknisyen | **Yok** ("Yakında") |
+| Müşteri kararı (onay/red) | Admin, Resepsiyon | **Yok** ("Yakında") |
 
-### Frontend'in beklediği API ile backend arasındaki farklar
+Durum geçiş kuralları `src/lib/status.ts` içindeki `allowedTransitions`'ta, backend'deki `ServiceOrder.AllowedTransitions` ile aynı tutulur. Kişi adları (kaydı açan, durum değiştiren, atanan teknisyen) backend cevaplarında gelir; adı tanımlanmamış eski hesaplarda arayüz "Adı tanımsız personel" gösterir.
 
-Mock tasarım backend'in bir kısmı henüz yokken hazırlandı. Entegrasyonda şu farklar ele alınacak:
-
-| Frontend | Backend (bugün) | Yapılacak |
-|---|---|---|
-| `GET /api/serviceorders/mine` | `GET /api/ServiceOrders/my` | Frontend adresi `/my` olarak güncellenir |
-| `PUT /api/serviceorders/{id}/diagnosis`, `/approval` | Yok | Backend fazı olarak planlanır |
-| Teknisyen atama sadece Admin | Admin ve Receptionist | Frontend yetkisi backend'e (K-18) uyarlanır |
-
-Durum geçiş kuralları `src/lib/status.ts` içindeki `allowedTransitions`'ta, backend'deki `ServiceOrder.AllowedTransitions` ile aynı tutulur.
-
-### API entegrasyonunda değişecek yerler
-
-- `src/api/serviceOrders.ts`, `src/api/staff.ts`: Fonksiyon imzaları aynı kalır, içleri `apiFetch` çağrısına döner (`customers.ts` bağlandı).
-- `src/mocks/`: Entegrasyon bitince silinir.
-
-Hazır olanlar:
+Yapı:
+- `src/api/*.ts`: Her endpoint için bir fonksiyon; hepsi `apiFetch`'ten geçer.
 - Backend: `fixtrack-spa` client'ı (public, PKCE, redirect `http://localhost:5173/callback`, çıkış dönüşü `/login`) ve Development'ta `http://localhost:5173` için CORS (`appsettings.Development.json` → `Cors:AllowedOrigins`).
 - Frontend: `src/auth/OidcAuthProvider.tsx` (oturum), `src/auth/oidcConfig.ts` (ayarlar), `src/pages/CallbackPage.tsx` (giriş dönüşü). Token'lar `sessionStorage`'da; access token süresi dolmadan refresh token ile yenilenir.
 

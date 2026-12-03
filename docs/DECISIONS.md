@@ -260,3 +260,10 @@ Bu belge projede alınan önemli gereksinim ve mimari kararlarını kısaca kayd
 - **Neden:** OIDC'de şifreyi yalnızca kimlik sunucusu görür. Kullanıcı açısından iki ekran aynı ürün gibi görünür, güvenlik modeli değişmez.
 - **Sınır:** React'teki elle seçilen tema (açık/koyu) bu sayfaya taşınmaz (farklı origin, ayrı localStorage); sayfa sistem temasını izler.
 - **Nerede:** `backend/src/FixTrack.API/Pages/Account/Login.cshtml`.
+
+### K-37: Kişi adları backend cevabında; mock veri kaldırıldı
+
+- **Karar:** Servis detayında gösterilen kişilerin adları backend'den gelir: `CreatedByFullName`, durum geçmişinde `ChangedByFullName` (atanan teknisyenin adı zaten K-31 ile geliyordu). Detaydaki tüm kişi ID'leri toplanıp adları tek sorguda okunur. Frontend'de adı boş eski hesaplar için yedek metin ("Adı tanımsız personel") API katmanında uygulanır; personel yönetimi listesinde ise ham değer korunur, yedek metin sadece görüntüde kullanılır (aksi halde düzenleme formuna girip gerçek ad olarak kaydedilirdi). Panoda teknisyen yükü servis listesindeki `assignedTechnician` bilgisinden hesaplanır; personel listesi yalnızca Admin/Receptionist için istenir, teknisyene yeni yetki açılmadı. Teşhis/teklif ve müşteri onayı ekranları "Yakında" olarak kapalı; `src/mocks` tamamen silindi.
+- **Alternatifler:** (1) Frontend'in tüm personeli çekip ID → ad eşlemesi yapması: teknisyenin personel listesine erişimi yok ve her sayfada ek istek. (2) Teknisyene `GET /api/users` yetkisi vermek: sadece ad göstermek için gereğinden geniş yetki.
+- **Neden:** Ekranın ihtiyaç duyduğu veri tek cevapta gelir; yetkiler değişmez; N+1 yok.
+- **Nerede:** `ServiceOrderService.ToResponseAsync`, `ServiceOrderResponse`, `ServiceStatusHistoryResponse`; `frontend/src/api/serviceOrders.ts`, `staff.ts`, `lib/format.ts` (`personName`), `pages/DashboardPage.tsx`, `pages/service-orders/ServiceOrderDetailPage.tsx`.
