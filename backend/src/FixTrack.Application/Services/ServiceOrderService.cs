@@ -221,9 +221,22 @@ public class ServiceOrderService : IServiceOrderService
         ServiceOrder serviceOrder,
         CancellationToken cancellationToken)
     {
-        var technicianNames = await GetTechnicianNamesAsync([serviceOrder], cancellationToken);
+        // Detayda ekranda gösterilen tüm kişiler: aktif teknisyen, kaydı açan ve
+        // durum geçmişindeki her değişikliği yapan. Adları tek sorguda alınır.
+        var userIds = serviceOrder.StatusHistories
+            .Select(h => h.ChangedByUserId)
+            .Append(serviceOrder.CreatedByUserId);
 
-        return MapToResponse(serviceOrder, technicianNames);
+        var activeTechnicianId = serviceOrder.GetActiveAssignment()?.TechnicianId;
+
+        if (activeTechnicianId.HasValue)
+        {
+            userIds = userIds.Append(activeTechnicianId.Value);
+        }
+
+        var userNames = await GetUserNamesAsync(userIds, cancellationToken);
+
+        return MapToResponse(serviceOrder, userNames);
     }
 
     private async Task<IReadOnlyList<ServiceOrderListItemResponse>> ToListItemsAsync(
@@ -231,30 +244,30 @@ public class ServiceOrderService : IServiceOrderService
         CancellationToken cancellationToken)
     {
         // Listedeki tüm aktif teknisyenlerin adları tek sorguda alınır (N+1 yok).
-        var technicianNames = await GetTechnicianNamesAsync(serviceOrders, cancellationToken);
+        var technicianIds = serviceOrders
+            .Select(serviceOrder => serviceOrder.GetActiveAssignment()?.TechnicianId)
+            .OfType<Guid>();
+
+        var technicianNames = await GetUserNamesAsync(technicianIds, cancellationToken);
 
         return serviceOrders
             .Select(serviceOrder => MapToListItem(serviceOrder, technicianNames))
             .ToList();
     }
 
-    private async Task<IReadOnlyDictionary<Guid, string>> GetTechnicianNamesAsync(
-        IEnumerable<ServiceOrder> serviceOrders,
+    private async Task<IReadOnlyDictionary<Guid, string>> GetUserNamesAsync(
+        IEnumerable<Guid> userIds,
         CancellationToken cancellationToken)
     {
-        var technicianIds = serviceOrders
-            .Select(serviceOrder => serviceOrder.GetActiveAssignment()?.TechnicianId)
-            .OfType<Guid>()
-            .Distinct()
-            .ToList();
+        var distinctIds = userIds.Distinct().ToList();
 
-        if (technicianIds.Count == 0)
+        if (distinctIds.Count == 0)
         {
-            // Atanmış teknisyen yoksa veritabanına gitmeye gerek yok.
+            // Gösterilecek kişi yoksa veritabanına gitmeye gerek yok.
             return new Dictionary<Guid, string>();
         }
 
-        return await _userDirectory.GetFullNamesAsync(technicianIds, cancellationToken);
+        return await _userDirectory.GetFullNamesAsync(distinctIds, cancellationToken);
     }
 
     private static AssignedTechnicianResponse? MapAssignedTechnician(
@@ -278,7 +291,7 @@ public class ServiceOrderService : IServiceOrderService
 
     private static ServiceOrderResponse MapToResponse(
         ServiceOrder serviceOrder,
-        IReadOnlyDictionary<Guid, string> technicianNames)
+        IReadOnlyDictionary<Guid, string> userNames)
     {
         return new ServiceOrderResponse
         {
@@ -297,13 +310,15 @@ public class ServiceOrderService : IServiceOrderService
             Status = serviceOrder.Status.ToString(),
             ReceivedAt = serviceOrder.ReceivedAt,
             CreatedByUserId = serviceOrder.CreatedByUserId,
-            AssignedTechnician = MapAssignedTechnician(serviceOrder, technicianNames),
+            CreatedByFullName = userNames.GetValueOrDefault(serviceOrder.CreatedByUserId, string.Empty),
+            AssignedTechnician = MapAssignedTechnician(serviceOrder, userNames),
             StatusHistories = serviceOrder.StatusHistories
                 .Select(h => new ServiceStatusHistoryResponse
                 {
                     PreviousStatus = h.PreviousStatus?.ToString(),
                     NewStatus = h.NewStatus.ToString(),
                     ChangedByUserId = h.ChangedByUserId,
+                    ChangedByFullName = userNames.GetValueOrDefault(h.ChangedByUserId, string.Empty),
                     ChangedAt = h.ChangedAt,
                     Note = h.Note
                 })

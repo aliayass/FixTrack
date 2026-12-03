@@ -37,6 +37,32 @@ public class ServiceOrdersApiTests
     }
 
     [Fact]
+    public async Task Detail_ContainsCreatorAndHistoryActorNames()
+    {
+        // İsteği yapan kişinin veritabanında gerçekten var olması gerekiyor (adı oradan okunur).
+        var receptionistId = await _admin.CreateUserAsync("Receptionist", "Kabul Görevlisi");
+        var receptionist = _factory.CreateClientAs("Receptionist", receptionistId);
+        var serviceOrder = await receptionist.CreateServiceOrderAsync();
+
+        Assert.Equal("Kabul Görevlisi", serviceOrder.CreatedByFullName);
+        Assert.Equal("Kabul Görevlisi", Assert.Single(serviceOrder.StatusHistories).ChangedByFullName);
+
+        var response = await receptionist.ChangeStatusAsync(serviceOrder.ServiceOrderId, "Diagnosed");
+        var updated = await response.Content.ReadFromJsonAsync<ServiceOrderResponse>();
+
+        Assert.All(updated!.StatusHistories, h => Assert.Equal("Kabul Görevlisi", h.ChangedByFullName));
+    }
+
+    [Fact]
+    public async Task Detail_UnknownActor_HasEmptyName()
+    {
+        // Test kimliğindeki rastgele kullanıcı veritabanında yok: ad boş döner, hata olmaz.
+        var serviceOrder = await _admin.CreateServiceOrderAsync();
+
+        Assert.Equal(string.Empty, serviceOrder.CreatedByFullName);
+    }
+
+    [Fact]
     public async Task Create_UnknownCustomer_Returns404()
     {
         var response = await _admin.PostAsJsonAsync("/api/ServiceOrders", new CreateServiceOrderRequest
