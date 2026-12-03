@@ -79,8 +79,15 @@ builder.Services.AddOpenIddict()
         options.AddDevelopmentSigningCertificate();
 
         // ASP.NET Core entegrasyonu
-        options.UseAspNetCore()
+        var aspNetCore = options.UseAspNetCore()
             .EnableAuthorizationEndpointPassthrough();
+
+        // Konteynerde HTTPS yok. HTTP'yi sadece Development'ta kabul et;
+        // production'da token'lar asla HTTP üzerinden taşınmamalı.
+        if (builder.Environment.IsDevelopment())
+        {
+            aspNetCore.DisableTransportSecurityRequirement();
+        }
     })
     .AddValidation(options =>
     {
@@ -150,6 +157,14 @@ app.UseStatusCodePages();
 
 if (app.Environment.IsDevelopment())
 {
+    // Development'ta veritabanı şeması başlangıçta güncellenir (yerel geliştirme ve docker-compose için).
+    // Production'da migration'lar ayrı ve kontrollü bir adımda uygulanmalıdır.
+    using (var scope = app.Services.CreateScope())
+    {
+        var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        await dbContext.Database.MigrateAsync();
+    }
+
     await IdentityRoleSeeder.SeedAsync(app.Services);
 
     await BootstrapAdminSeeder.SeedAsync(
