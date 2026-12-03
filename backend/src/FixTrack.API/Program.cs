@@ -150,6 +150,7 @@ builder.Services.AddScoped<ICustomerService, CustomerService>();
 builder.Services.AddScoped<IServiceOrderRepository, ServiceOrderRepository>();
 builder.Services.AddScoped<IServiceOrderService, ServiceOrderService>();
 builder.Services.AddScoped<IUserRoleService, UserRoleService>();
+builder.Services.AddScoped<IUserDirectory, UserDirectory>();
 builder.Services.AddScoped<IUserConfirmation<ApplicationUser>, ActiveUserConfirmation>();
 
 var app = builder.Build();

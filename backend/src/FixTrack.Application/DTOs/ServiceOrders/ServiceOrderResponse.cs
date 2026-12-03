@@ -31,7 +31,8 @@ public class ServiceOrderResponse
 
     public Guid CreatedByUserId { get; set; }
     
-    public Guid? AssignedTechnicianId { get; set; }
+    /// <summary>Aktif teknisyen; atanmamışsa null.</summary>
+    public AssignedTechnicianResponse? AssignedTechnician { get; set; }
     
     public List<ServiceStatusHistoryResponse> StatusHistories { get; set; } = new();
 }

@@ -265,7 +265,7 @@ Bu bölüm, repodaki mevcut geliştirme durumunu özetler.
 - [x] Servis emri teknisyene atanabilir; yeniden atamada eski atama kapatılır (`UnassignedAt`), geçmiş korunur.
 - [x] Tek aktif atama kuralı hem Domain'de (`AssignTechnician`) hem veritabanında (filtreli unique index) korunur.
 - [x] Atanan kullanıcının Technician rolünde olduğu, Application katmanındaki `IUserRoleService` soyutlamasıyla kontrol edilir.
-- [x] Servis detayında aktif teknisyen (`assignedTechnicianId`) döner.
+- [x] Servis listesinde, `/my` listesinde ve detayında aktif teknisyen (`assignedTechnician`: ID, ad soyad, atanma tarihi) döner; adlar tek sorguda okunur (`IUserDirectory`).
 - [x] Teknisyen `GET /api/ServiceOrders/my` ile aktif işlerini (Delivered/Canceled hariç) en eskiden yeniye görür.
 - [x] Kaynak bazlı yetkilendirme: Technician yalnızca kendisine atanmış servisin durumunu değiştirebilir (aksi halde 403).
 - [x] `ServiceOrdersController` ile `GET`, `GET my`, `GET {id}`, `POST`, `PATCH {id}/status` ve `POST {id}/assignments` endpoint'leri eklendi.

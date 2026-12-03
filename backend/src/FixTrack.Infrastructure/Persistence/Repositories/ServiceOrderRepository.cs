@@ -45,6 +45,7 @@ public class ServiceOrderRepository : IServiceOrderRepository
         var query = _context.ServiceOrders
             .AsNoTracking()
             .Include(x => x.Customer)
+            .Include(x => x.Assignments.Where(a => a.UnassignedAt == null))
             .AsQueryable();
 
         if (status.HasValue)
@@ -64,6 +65,7 @@ public class ServiceOrderRepository : IServiceOrderRepository
         return await _context.ServiceOrders
             .AsNoTracking()
             .Include(x => x.Customer)
+            .Include(x => x.Assignments.Where(a => a.UnassignedAt == null))
             .Where(x => x.Assignments.Any(a =>
                 a.TechnicianId == technicianId &&
                 a.UnassignedAt == null))

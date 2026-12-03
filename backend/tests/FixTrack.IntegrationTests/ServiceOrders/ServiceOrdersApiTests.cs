@@ -174,7 +174,7 @@ public class ServiceOrdersApiTests
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
 
         var updated = await response.Content.ReadFromJsonAsync<ServiceOrderResponse>();
-        Assert.Equal(technician2, updated!.AssignedTechnicianId);
+        Assert.Equal(technician2, updated!.AssignedTechnician!.TechnicianId);
 
         // Veritabanını doğrudan kontrol et: eski atama kapalı, tek aktif atama var.
         using var scope = _factory.Services.CreateScope();
@@ -187,6 +187,49 @@ public class ServiceOrdersApiTests
         Assert.Equal(2, assignments.Count);
         Assert.NotNull(assignments.Single(a => a.TechnicianId == technician1).UnassignedAt);
         Assert.Null(assignments.Single(a => a.TechnicianId == technician2).UnassignedAt);
+    }
+
+    [Fact]
+    public async Task Assign_ResponseContainsTechnicianNameAndAssignedAt()
+    {
+        var serviceOrder = await _admin.CreateServiceOrderAsync();
+        var technicianId = await _admin.CreateUserAsync("Technician", "Ayşe Usta");
+
+        var response = await _admin.AssignTechnicianAsync(serviceOrder.ServiceOrderId, technicianId);
+
+        var updated = await response.Content.ReadFromJsonAsync<ServiceOrderResponse>();
+        Assert.NotNull(updated!.AssignedTechnician);
+        Assert.Equal(technicianId, updated.AssignedTechnician.TechnicianId);
+        Assert.Equal("Ayşe Usta", updated.AssignedTechnician.FullName);
+        Assert.NotEqual(default, updated.AssignedTechnician.AssignedAt);
+    }
+
+    [Fact]
+    public async Task GetById_Unassigned_HasNullAssignedTechnician()
+    {
+        var serviceOrder = await _admin.CreateServiceOrderAsync();
+
+        var fetched = await _admin.GetFromJsonAsync<ServiceOrderResponse>(
+            $"/api/ServiceOrders/{serviceOrder.ServiceOrderId}");
+
+        Assert.Null(fetched!.AssignedTechnician);
+    }
+
+    [Fact]
+    public async Task GetAll_ListItemsContainAssignedTechnicianName()
+    {
+        var assigned = await _admin.CreateServiceOrderAsync();
+        var unassigned = await _admin.CreateServiceOrderAsync();
+        var technicianId = await _admin.CreateUserAsync("Technician", "Listede Görünen Usta");
+        (await _admin.AssignTechnicianAsync(assigned.ServiceOrderId, technicianId)).EnsureSuccessStatusCode();
+
+        var list = await _admin.GetFromJsonAsync<List<ServiceOrderListItemResponse>>("/api/ServiceOrders");
+
+        var assignedItem = Assert.Single(list!, o => o.ServiceOrderId == assigned.ServiceOrderId);
+        Assert.Equal("Listede Görünen Usta", assignedItem.AssignedTechnician!.FullName);
+
+        var unassignedItem = Assert.Single(list!, o => o.ServiceOrderId == unassigned.ServiceOrderId);
+        Assert.Null(unassignedItem.AssignedTechnician);
     }
 
     [Fact]
@@ -254,6 +297,8 @@ public class ServiceOrdersApiTests
         Assert.Equal(
             new[] { first.ServiceOrderId, second.ServiceOrderId },
             myOrders!.Select(o => o.ServiceOrderId));
+
+        Assert.All(myOrders!, o => Assert.Equal(technician1, o.AssignedTechnician!.TechnicianId));
     }
 
     [Fact]
