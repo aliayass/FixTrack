@@ -29,8 +29,12 @@ function Counter({ label, value, tone = 'default', to }: { label: string; value:
 export function DashboardPage() {
   useDocumentTitle('Atölye panosu')
   const { user, hasRole } = useAuth()
-  const { data, loading, error, reload } = useAsync(() => Promise.all([listServiceOrders(), listTechnicians()]), [])
   const canCreate = hasRole('Admin', 'Receptionist')
+  // Personel listesi (GET /api/users) yalnızca Admin ve Receptionist'e açık; teknisyen için istenmez.
+  const { data, loading, error, reload } = useAsync(
+    () => Promise.all([listServiceOrders(), canCreate ? listTechnicians() : Promise.resolve([])]),
+    [canCreate],
+  )
   const isTechnician = hasRole('Technician')
   const orders = data?.[0]
 

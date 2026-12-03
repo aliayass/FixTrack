@@ -41,14 +41,14 @@ export type UpdateCustomerRequest = CreateCustomerRequest
 
 // --- Service orders ---
 
-// [GELECEK - Faz 1.4] Aktif teknisyen özeti
+// Aktif teknisyen özeti (backend: AssignedTechnicianResponse)
 export interface AssignedTechnician {
   technicianId: string
   fullName: string
   assignedAt: string
 }
 
-// [GELECEK - Faz 1.4] Atama geçmişi satırı (ServiceOrderAssignment entity'si)
+// [GELECEK] Atama geçmişi satırı (ServiceOrderAssignment entity'si); backend henüz dönmüyor
 export interface ServiceOrderAssignmentResponse {
   technicianId: string
   technicianFullName: string
@@ -66,13 +66,14 @@ export interface ServiceOrderListItemResponse {
   model: string
   status: ServiceStatus
   receivedAt: string
-  assignedTechnician?: AssignedTechnician | null // [GELECEK]
+  assignedTechnician: AssignedTechnician | null
 }
 
 export interface ServiceStatusHistoryResponse {
   previousStatus: ServiceStatus | null
   newStatus: ServiceStatus
   changedByUserId: string
+  changedByFullName: string
   changedAt: string
   note: string | null
 }
@@ -93,15 +94,15 @@ export interface ServiceOrderResponse {
   status: ServiceStatus
   receivedAt: string
   createdByUserId: string
+  createdByFullName: string
+  assignedTechnician: AssignedTechnician | null
   statusHistories: ServiceStatusHistoryResponse[]
 
-  // [GELECEK] Entity'de olan ama DTO'ya henüz eklenmemiş alanlar
+  // [GELECEK] Entity'de olan ama DTO'ya henüz eklenmemiş alanlar (teşhis/teklif, müşteri onayı)
   diagnosis?: string | null
   estimatedCost?: number | null
   approvalDecision?: ApprovalDecision
   expectedCompletionAt?: string | null
-  // [GELECEK - Faz 1.4]
-  assignedTechnician?: AssignedTechnician | null
   assignments?: ServiceOrderAssignmentResponse[]
 }
 
@@ -116,13 +117,13 @@ export interface CreateServiceOrderRequest {
   receivedAccessories: string | null
 }
 
-// [VAR - Faz 1.3] PATCH /api/serviceorders/{id}/status
+// PATCH /api/serviceorders/{id}/status
 export interface ChangeServiceStatusRequest {
   newStatus: ServiceStatus
   note: string | null
 }
 
-// [GELECEK - Faz 1.4] POST /api/serviceorders/{id}/assignments
+// POST /api/serviceorders/{id}/assignments
 export interface AssignTechnicianRequest {
   technicianId: string
 }
@@ -141,7 +142,7 @@ export interface RecordApprovalRequest {
   note: string | null
 }
 
-// --- Users / staff [GELECEK - MVP 1] ---
+// --- Users / staff (backend: /api/users) ---
 
 export interface StaffResponse {
   userId: string
@@ -149,7 +150,6 @@ export interface StaffResponse {
   email: string
   role: Role
   isActive: boolean
-  createdAt: string
 }
 
 export interface CreateStaffRequest {

@@ -109,7 +109,7 @@ export function ServiceOrdersPage() {
           )}
         </div>
 
-        {loading && !orders ? (
+        {error && !orders ? null : loading && !orders ? (
           <PageLoader />
         ) : filtered.length === 0 ? (
           <EmptyState
