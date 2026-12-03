@@ -3,7 +3,7 @@
 public class InvalidTechnicianException : Exception
 {
     public InvalidTechnicianException(Guid userId)
-        : base($"User {userId} is not a technician.")
+        : base($"User {userId} is not an active technician.")
     {
     }
 }

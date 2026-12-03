@@ -6,6 +6,8 @@ namespace FixTrack.Infrastructure.Identity;
 
 public static class BootstrapAdminSeeder
 {
+    private const string BootstrapAdminFullName = "Sistem Yöneticisi";
+
     public static async Task SeedAsync(
         IServiceProvider serviceProvider,
         IConfiguration configuration)
@@ -33,7 +35,8 @@ public static class BootstrapAdminSeeder
             {
                 UserName = email,
                 Email = email,
-                EmailConfirmed = true
+                EmailConfirmed = true,
+                FullName = BootstrapAdminFullName
             };
 
             var createResult = await userManager.CreateAsync(user, password);
@@ -47,6 +50,12 @@ public static class BootstrapAdminSeeder
                 throw new InvalidOperationException(
                     $"Bootstrap Admin oluşturulamadı: {errors}");
             }
+        }
+        else if (string.IsNullOrWhiteSpace(user.FullName))
+        {
+            // Ad soyad alanı eklenmeden önce oluşturulmuş Admin hesabına ad ver.
+            user.FullName = BootstrapAdminFullName;
+            await userManager.UpdateAsync(user);
         }
 
         if (!await userManager.IsInRoleAsync(user, "Admin"))

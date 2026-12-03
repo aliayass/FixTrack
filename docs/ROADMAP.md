@@ -26,7 +26,8 @@ Bu belge FixTrack'in geliştirme sırasını ve her özellikte izlenen çalışm
 | CI: GitHub Actions (her PR'da build + test) | ✅ |
 | API için Dockerfile ve docker-compose | ✅ |
 | React frontend: statik tasarım (mock veri) | ✅ |
-| React frontend: API entegrasyonu | ⏳ Sıradaki |
+| Entegrasyon öncesi backend eksikleri (personel adı, atanan teknisyen, müşteri filtresi) | ⏳ Devam ediyor |
+| React frontend: API entegrasyonu | |
 
 ---
 
@@ -131,26 +132,34 @@ CI, anında fayda sağladığı (her PR'da 52 test) için Docker'dan önce yapı
 - [x] Durum değiştirme, teknisyen atama, Tezgâhım, personel ekranları
 - [x] Role göre menü ve ekranlar
 
-**5b. API entegrasyonu**
+**5b. Entegrasyon öncesi backend eksikleri** (kodu Claude yazar, kullanıcı inceler)
 
-- [ ] Backend: SPA için OpenIddict client + CORS
-- [ ] Login: OIDC Authorization Code + PKCE (`MockAuthProvider` yerine)
-- [ ] `src/api/*` fonksiyonlarını mevcut endpoint'lere bağlama (müşteri, servis, durum, atama, `/my`, personel)
-- [ ] 401/403/400/409 ProblemDetails cevaplarının arayüzde gösterilmesi
-- [ ] Frontend ile backend arasındaki farkların giderilmesi (README → Frontend)
+Frontend'in temel ekranlarının ihtiyaç duyduğu ama backend'de olmayan veriler. Entegrasyonda sürekli backend'e dönmemek için önce bunlar tamamlanır.
 
-**5c. Tasarımda olup backend'de olmayanlar** (ihtiyaca göre ayrı fazlar)
+| # | İş | Durum |
+|---|---|---|
+| 5b.1 | Personel ad soyad + aktif/pasif; personel güncelleme; pasif kullanıcı login olamaz ve iş atanamaz | ✅ |
+| 5b.2 | Servis listesi ve detayında atanan teknisyen (ID + ad) | ⏳ |
+| 5b.3 | Servis listesine `?customerId=` filtresi (müşteri kartı) | |
 
-- [ ] Müşterinin servis geçmişi (`?customerId=` filtresi)
-- [ ] Teşhis ve fiyat teklifi
-- [ ] Müşteri onayı
-- [ ] Personel düzenleme, aktif/pasif
+**5c. Frontend ↔ API entegrasyonu** (kullanıcı yazar, Claude anlatır)
 
-### Faz 6: Portfolio
+| # | İş | Durum |
+|---|---|---|
+| 5c.1 | Backend: React için OpenIddict client; tarayıcı erişimi (CORS veya Vite proxy) | |
+| 5c.2 | Login: OIDC Authorization Code + PKCE (`MockAuthProvider` yerine) | |
+| 5c.3 | Ortak `fetch` katmanı: token, 401'de yeniden login, ProblemDetails hataları | |
+| 5c.4 | Müşteri ekranlarının bağlanması | |
+| 5c.5 | Servis, durum, atama, Tezgâhım, personel ekranlarının bağlanması | |
+| 5c.6 | Farkların giderilmesi (`/mine` → `/my`, atama yetkisi); backend'de olmayan ekranlar "Yakında" | |
 
-- [ ] README: açıklama, mimari diyagram, kurulum, ekran görüntüleri
-- [ ] Kısa demo videosu veya GIF
-- [ ] CV maddeleri ve proje anlatımı
+**İhtiyaca göre (plan dışı):** Teşhis ve fiyat teklifi, müşteri onayı (`Diagnosis`, `EstimatedCost`, `ApprovalDecision` alanları entity'de hazır).
+
+### Faz 6: Portfolio ve iş başvurusu
+
+- [ ] README: kısa tanıtım, mimari diyagram, ekran görüntüleri, demo GIF'i
+- [ ] CV maddeleri ve mülakat anlatımı (DECISIONS.md'den)
+- [ ] *(İsteğe bağlı)* Canlı demo: gerçek HTTPS, kalıcı OpenIddict sertifikaları, production migration stratejisi ve barındırma seçimi gerektirir; alternatif olarak demo videosu
 
 ---
 
