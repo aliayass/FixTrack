@@ -159,6 +159,7 @@ Frontend'in temel ekranlarının ihtiyaç duyduğu ama backend'de olmayan verile
 
 ### Faz 6: Portfolio ve iş başvurusu
 
+- [x] Gerçekçi demo verisi (Development'ta boş veritabanına `DemoDataSeeder`; ekran görüntüleri ve demo için)
 - [ ] README: kısa tanıtım, mimari diyagram, ekran görüntüleri, demo GIF'i
 - [ ] CV maddeleri ve mülakat anlatımı (DECISIONS.md'den)
 - [ ] *(İsteğe bağlı)* Canlı demo: gerçek HTTPS, kalıcı OpenIddict sertifikaları, production migration stratejisi ve barındırma seçimi gerektirir; alternatif olarak demo videosu

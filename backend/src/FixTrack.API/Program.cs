@@ -199,6 +199,10 @@ if (app.Environment.IsDevelopment())
 
     await OpenIddictClientSeeder.SeedAsync(app.Services);
 
+    // Veritabanı boşsa gerçekçi demo verisi (personel, müşteri, servis kayıtları).
+    // Personel şifresi DemoData:StaffPassword yapılandırmasından okunur; yoksa atlanır.
+    await DemoDataSeeder.SeedAsync(app.Services, app.Configuration);
+
     app.UseSwagger();
     app.UseSwaggerUI();
 }

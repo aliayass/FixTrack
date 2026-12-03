@@ -267,3 +267,11 @@ Bu belge projede alınan önemli gereksinim ve mimari kararlarını kısaca kayd
 - **Alternatifler:** (1) Frontend'in tüm personeli çekip ID → ad eşlemesi yapması: teknisyenin personel listesine erişimi yok ve her sayfada ek istek. (2) Teknisyene `GET /api/users` yetkisi vermek: sadece ad göstermek için gereğinden geniş yetki.
 - **Neden:** Ekranın ihtiyaç duyduğu veri tek cevapta gelir; yetkiler değişmez; N+1 yok.
 - **Nerede:** `ServiceOrderService.ToResponseAsync`, `ServiceOrderResponse`, `ServiceStatusHistoryResponse`; `frontend/src/api/serviceOrders.ts`, `staff.ts`, `lib/format.ts` (`personName`), `pages/DashboardPage.tsx`, `pages/service-orders/ServiceOrderDetailPage.tsx`.
+
+### K-38: Demo verisi kodla üretilir (DemoDataSeeder), yalnızca boş veritabanına
+
+- **Karar:** Development'ta veritabanında hiç müşteri yoksa API açılışında gerçekçi demo verisi oluşturulur: 5 personel (biri pasif), 12 müşteri, her durumdan 18 servis kaydı, geçmiş tarihli servis defteri ve yeniden atama geçmişi. Durum değişiklikleri ve atamalar Domain metotlarıyla (`ChangeStatus`, `AssignTechnician`) yapılır; `private set` olan zaman damgaları (`ReceivedAt`, `ChangedAt`) kayıttan önce EF `Entry(...).Property(...)` ile geçmişe çekilir. Demo personelin şifresi yapılandırmadan okunur (`DemoData:StaffPassword` / `DEMO_STAFF_PASSWORD`); ayarlanmamışsa seeder çalışmaz.
+- **Alternatifler:** (1) Mevcut kayıtları SQL ile düzeltmek: iş kuralları ve servis defteri atlanır, tek seferlik kalır. (2) Elle arayüzden girmek: tekrarlanamaz. (3) SQL betiği: geçmiş tutarlılığı ve kimlik (şifre hash'i) elle yönetilmek zorunda kalır.
+- **Neden:** Repoyu klonlayan herkes `docker compose up` ile dolu ve anlamlı bir uygulama görür (portfolio, ekran görüntüleri, demo). Veri iş kurallarından geçtiği için tutarlıdır. Mevcut veriye dokunmadığı için güvenlidir.
+- **Sınır:** Yalnızca Development. Integration testleri `Testing` ortamında çalıştığı için etkilenmez.
+- **Nerede:** `Infrastructure/Identity/DemoDataSeeder.cs`, `Program.cs`, `docker-compose.yml`, `.env.example`.
