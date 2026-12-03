@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using OpenIddict.Validation.AspNetCore;
+using static OpenIddict.Abstractions.OpenIddictConstants;
 
 namespace FixTrack.API.Controllers;
 
@@ -42,15 +43,11 @@ public class UsersController : ControllerBase
         {
             var usersInRole = await _userManager.GetUsersInRoleAsync(roleName);
 
-            users.AddRange(usersInRole.Select(user => new UserResponse
-            {
-                UserId = user.Id,
-                Email = user.Email!,
-                Role = roleName
-            }));
+            users.AddRange(usersInRole.Select(user => MapToResponse(user, roleName)));
         }
 
-        return Ok(users.OrderBy(user => user.Email).ToList());
+        // Pasif kullanıcılar da listelenir (yönetim ekranı için); istemci isActive'e göre süzer.
+        return Ok(users.OrderBy(user => user.FullName).ToList());
     }
 
     [HttpPost]
@@ -61,7 +58,8 @@ public class UsersController : ControllerBase
         {
             UserName = request.Email,
             Email = request.Email,
-            EmailConfirmed = true
+            EmailConfirmed = true,
+            FullName = request.FullName
         };
 
         var createResult = await _userManager.CreateAsync(user, request.Password);
@@ -85,14 +83,82 @@ public class UsersController : ControllerBase
             user.Id,
             request.Role);
 
-        var response = new UserResponse
+        return StatusCode(StatusCodes.Status201Created, MapToResponse(user, request.Role));
+    }
+
+    [HttpPut("{userId:guid}")]
+    [Authorize(Roles = "Admin")]
+    public async Task<ActionResult<UserResponse>> Update(Guid userId, UpdateUserRequest request)
+    {
+        var user = await _userManager.FindByIdAsync(userId.ToString());
+
+        if (user is null)
+        {
+            return NotFound();
+        }
+
+        var isActive = request.IsActive!.Value;
+        var currentRoles = await _userManager.GetRolesAsync(user);
+
+        // Admin kendi hesabını pasifleştirir veya kendi Admin rolünü kaldırırsa
+        // sisteme yönetici olarak giremez hale gelebilir.
+        var isSelf = User.FindFirst(Claims.Subject)?.Value == userId.ToString();
+
+        if (isSelf && (!isActive || request.Role != "Admin"))
+        {
+            return Problem(
+                statusCode: StatusCodes.Status409Conflict,
+                title: "Cannot change own account.",
+                detail: "You cannot deactivate your own account or remove your own Admin role.");
+        }
+
+        user.FullName = request.FullName;
+        user.IsActive = isActive;
+
+        var updateResult = await _userManager.UpdateAsync(user);
+
+        if (!updateResult.Succeeded)
+        {
+            return IdentityErrors(updateResult);
+        }
+
+        // Projede her kullanıcının tek rolü var: rol değiştiyse eskisini kaldırıp yenisini ekle.
+        if (!currentRoles.SequenceEqual([request.Role]))
+        {
+            var removeResult = await _userManager.RemoveFromRolesAsync(user, currentRoles);
+
+            if (!removeResult.Succeeded)
+            {
+                return IdentityErrors(removeResult);
+            }
+
+            var addResult = await _userManager.AddToRoleAsync(user, request.Role);
+
+            if (!addResult.Succeeded)
+            {
+                return IdentityErrors(addResult);
+            }
+        }
+
+        _logger.LogInformation(
+            "User {UserId} updated: role {Role}, active {IsActive}.",
+            user.Id,
+            request.Role,
+            isActive);
+
+        return Ok(MapToResponse(user, request.Role));
+    }
+
+    private static UserResponse MapToResponse(ApplicationUser user, string role)
+    {
+        return new UserResponse
         {
             UserId = user.Id,
-            Email = request.Email,
-            Role = request.Role
+            FullName = user.FullName,
+            Email = user.Email!,
+            Role = role,
+            IsActive = user.IsActive
         };
-
-        return StatusCode(StatusCodes.Status201Created, response);
     }
 
     private ActionResult IdentityErrors(IdentityResult result)

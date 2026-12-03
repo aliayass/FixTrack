@@ -12,10 +12,12 @@ public class UserRoleService : IUserRoleService
         _userManager = userManager;
     }
 
-    public async Task<bool> IsInRoleAsync(Guid userId, string role)
+    public async Task<bool> IsActiveUserInRoleAsync(Guid userId, string role)
     {
         var user = await _userManager.FindByIdAsync(userId.ToString());
 
-        return user is not null && await _userManager.IsInRoleAsync(user, role);
+        return user is not null
+            && user.IsActive
+            && await _userManager.IsInRoleAsync(user, role);
     }
 }

@@ -198,7 +198,7 @@ public class ServiceOrderService : IServiceOrderService
 
         var technicianId = request.TechnicianId!.Value;
 
-        if (!await _userRoleService.IsInRoleAsync(technicianId, "Technician"))
+        if (!await _userRoleService.IsActiveUserInRoleAsync(technicianId, "Technician"))
         {
             throw new InvalidTechnicianException(technicianId);
         }
