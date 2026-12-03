@@ -150,7 +150,8 @@ Frontend'in temel ekranlarının ihtiyaç duyduğu ama backend'de olmayan verile
 | 5c.2 | Login: OIDC Authorization Code + PKCE (`MockAuthProvider` yerine), gerçek çıkış | ✅ |
 | 5c.3 | Ortak `fetch` katmanı: token, 401'de yeniden login, ProblemDetails hataları | ✅ |
 | 5c.4 | Müşteri ekranlarının bağlanması | ✅ |
-| 5c.5 | Servis, durum, atama, Tezgâhım, personel ekranlarının bağlanması | |
+| 5c.4b | Sunucudaki giriş sayfasının frontend tasarımına uyarlanması (K-36) | ✅ |
+| 5c.5 | Servis, durum, atama, Tezgâhım, personel ekranlarının bağlanması | ⏳ |
 | 5c.6 | Farkların giderilmesi (`/mine` → `/my`, atama yetkisi); backend'de olmayan ekranlar "Yakında" | |
 
 **İhtiyaca göre (plan dışı):** Teşhis ve fiyat teklifi, müşteri onayı (`Diagnosis`, `EstimatedCost`, `ApprovalDecision` alanları entity'de hazır).

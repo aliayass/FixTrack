@@ -445,7 +445,7 @@ npm install
 npm run dev
 ```
 
-Uygulama `http://localhost:5173` adresinde açılır. "Giriş yap" FixTrack'in (API'nin) giriş sayfasına yönlendirir; girişten sonra `/callback` üzerinden uygulamaya dönülür. API adresi `frontend/.env.development` dosyasındaki `VITE_API_URL` ile verilir (Docker ile: `http://localhost:8080`).
+Uygulama `http://localhost:5173` adresinde açılır. "Giriş yap" FixTrack'in (API'nin) giriş sayfasına yönlendirir (bu sayfa React ekranıyla aynı tasarımdadır; şifre yalnızca API'ye gönderilir, bkz. K-36); girişten sonra `/callback` üzerinden uygulamaya dönülür. API adresi `frontend/.env.development` dosyasındaki `VITE_API_URL` ile verilir (Docker ile: `http://localhost:8080`).
 
 Diğer komutlar: `npm run build` (tip kontrolü + production build), `npm run lint`.
 
