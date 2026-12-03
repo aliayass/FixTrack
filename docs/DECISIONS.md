@@ -201,3 +201,17 @@ Bu belge projede alınan önemli gereksinim ve mimari kararlarını kısaca kayd
 - **Alternatifler:** (1) Konteynere geliştirme sertifikası bağlayıp HTTPS açmak: sertifika dışa aktarma ve şifre yönetimi gerektirir, yerel demo için fazla karmaşık. (2) Migration'ları ayrı bir konteyner/komutla uygulamak: production için doğru yol, yerel kullanım için ek adım.
 - **Sınır:** Production'da başlangıçta migration yapılmaz (birden fazla örnek aynı anda şemayı değiştirmeye çalışabilir; şema değişikliği kontrollü bir adım olmalı) ve token'lar asla HTTP üzerinden taşınmaz. Her iki davranış da `IsDevelopment()` ile sınırlandırılmıştır. Konteynerde Data Protection anahtarları ve OpenIddict geliştirme sertifikaları kalıcı değildir; konteyner yeniden oluşturulunca oturumlar ve token'lar geçersiz olur.
 - **Nerede:** `docker-compose.yml`, `.env.example`, `Program.cs` (`MigrateAsync`, `DisableTransportSecurityRequirement`).
+
+### K-29: Personel ad soyad ve aktif/pasif; pasif kullanıcı silinmez
+
+- **Karar:** `ApplicationUser`'a `FullName` ve `IsActive` eklendi. Personel silinmez, pasifleştirilir. Admin `PUT /api/Users/{id}` ile ad, rol ve aktifliği günceller; kendi hesabını pasifleştiremez veya kendi Admin rolünü kaldıramaz (409).
+- **Neden:** Ekranlar kişi adı gösteriyor. Silmek yerine pasifleştirmek, servis/atama/durum geçmişindeki kullanıcı ID'lerinin anlamını korur. Kendi hesabını kilitleme koruması, sistemin yöneticisiz kalmasını önler.
+- **Migration notu:** EF, yeni `bool` kolonu için `defaultValue: false` üretti; bu, mevcut tüm kullanıcıları pasif yapardı. Migration elle `true` olarak düzeltildi. Modelde `HasDefaultValue(true)` kullanılmadı: EF, `bool`'un CLR varsayılanı olan `false`'u "ayarlanmamış" sayıp INSERT'e eklemez ve pasif kullanıcı oluşturulamazdı; varsayılan C#'ta (`= true`) verildi.
+- **Nerede:** `ApplicationUser`, `ApplicationUserConfiguration`, `UsersController`, migration `AddUserFullNameAndIsActive`.
+
+### K-30: Pasif kullanıcı kuralı tek noktada: `IUserConfirmation` + token endpoint passthrough
+
+- **Karar:** Identity'nin `RequireConfirmedAccount` ayarı açıldı ve `IUserConfirmation` yerine `ActiveUserConfirmation` (aktif mi?) kaydedildi. Böylece `SignInManager.CanSignInAsync` "aktif mi?" sorusunu cevaplar ve şu üç yerde kullanılır: login sayfası, `/connect/authorize` (açık cookie oturumu) ve `/connect/token` (yeni: token endpoint passthrough ile `AuthorizationController.Exchange`). Token verilirken claim'ler eski token'dan kopyalanmaz, kullanıcı veritabanından yeniden okunur. Pasif teknisyene iş de atanamaz (`IUserRoleService.IsActiveUserInRoleAsync`).
+- **Alternatifler:** (1) Kontrolü sadece login sayfasına koymak: açık cookie oturumu ve 14 günlük refresh token ile pasif kullanıcı token almaya devam ederdi. (2) Her API isteğinde kullanıcıyı veritabanından okumak: her istekte ek sorgu; 15 dakikalık gecikme bu proje için kabul edilebilir.
+- **Sınır:** Zaten verilmiş bir access token süresi dolana kadar (en fazla 15 dakika) geçerli kalır. Rol değişikliği de en geç bir sonraki token yenilemede etkili olur.
+- **Nerede:** `ActiveUserConfirmation`, `Program.cs` (`RequireConfirmedAccount`, `EnableTokenEndpointPassthrough`), `AuthorizationController` (`Authorize`, `Exchange`, `CreateIdentityAsync`), `Login.cshtml.cs`.

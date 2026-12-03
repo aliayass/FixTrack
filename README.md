@@ -289,7 +289,9 @@ Bu bölüm, repodaki mevcut geliştirme durumunu özetler.
 - [x] API, Bearer token ile korunuyor (token yoksa 401).
 - [x] Customer endpoint'lerinde rol bazlı yetkilendirme (yetki yoksa 403).
 - [x] Admin, `POST /api/Users` ile personel (Admin, Receptionist, Technician) oluşturabilir; Identity hataları 400 ValidationProblem olarak döner.
-- [x] `GET /api/Users?role=` ile rol bazlı personel listesi (Admin, Receptionist).
+- [x] `GET /api/Users?role=` ile rol bazlı personel listesi (Admin, Receptionist); ad soyad ve aktiflik bilgisiyle.
+- [x] Admin, `PUT /api/Users/{id}` ile personelin adını, rolünü ve aktifliğini günceller; kendi hesabını pasifleştiremez veya kendi Admin rolünü kaldıramaz.
+- [x] Pasif kullanıcı giriş yapamaz, token yenileyemez ve kendisine iş atanamaz; kullanıcı silinmediği için geçmiş kayıtlar korunur.
 
 ### Hata Yönetimi
 
@@ -456,11 +458,10 @@ Diğer komutlar: `npm run build` (tip kontrolü + production build), `npm run li
 | Teknisyen atama | Admin, Resepsiyon | Var |
 | Tezgâhım: teknisyenin kendi işleri | Teknisyen | Var (`GET /my`) |
 | Müşteriler: liste, arama, ekle/düzenle/sil | Herkes görür; düzenleme Admin, Resepsiyon; silme Admin | Var |
-| Personel: hesap açma, rol | Admin | Var (oluşturma, listeleme) |
+| Personel: hesap açma, rol, düzenleme, aktif/pasif | Admin | Var |
 | Müşteri kartı: servis geçmişi | Herkes | **Yok** (`?customerId=` filtresi) |
 | Teşhis ve fiyat teklifi | Admin, Teknisyen | **Yok** |
 | Müşteri kararı (onay/red) | Admin, Resepsiyon | **Yok** |
-| Personel düzenleme, aktif/pasif | Admin | **Yok** |
 
 ### Frontend'in beklediği API ile backend arasındaki farklar
 
@@ -536,7 +537,7 @@ Başlangıç Admin hesabı Development ortamında otomatik oluşturulur: `dotnet
 | İşlem | Admin | Receptionist | Technician |
 |---|---|---|---|
 | Personel listeleme | ✅ | ✅ | ❌ |
-| Personel oluşturma | ✅ | ❌ | ❌ |
+| Personel oluşturma / güncelleme | ✅ | ❌ | ❌ |
 
 Token yoksa veya geçersizse API `401 Unauthorized`, token geçerli ama rol yetersizse `403 Forbidden` döner.
 
