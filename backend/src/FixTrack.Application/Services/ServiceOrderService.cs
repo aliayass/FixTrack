@@ -111,10 +111,12 @@ public class ServiceOrderService : IServiceOrderService
 
     public async Task<IReadOnlyList<ServiceOrderListItemResponse>> GetAllAsync(
         ServiceStatus? status,
+        Guid? customerId,
         CancellationToken cancellationToken = default)
     {
         var serviceOrders = await _serviceOrderRepository.GetAllAsync(
             status,
+            customerId,
             cancellationToken);
 
         return await ToListItemsAsync(serviceOrders, cancellationToken);

@@ -40,6 +40,7 @@ public class ServiceOrderRepository : IServiceOrderRepository
 
     public async Task<IReadOnlyList<ServiceOrder>> GetAllAsync(
         ServiceStatus? status,
+        Guid? customerId,
         CancellationToken cancellationToken = default)
     {
         var query = _context.ServiceOrders
@@ -51,6 +52,12 @@ public class ServiceOrderRepository : IServiceOrderRepository
         if (status.HasValue)
         {
             query = query.Where(x => x.Status == status.Value);
+        }
+
+        // Müşteri kartı: o müşterinin servis geçmişi. CustomerId FK'sı üzerinde index var.
+        if (customerId.HasValue)
+        {
+            query = query.Where(x => x.CustomerId == customerId.Value);
         }
 
         return await query

@@ -11,6 +11,7 @@ public interface IServiceOrderRepository
 
     Task<IReadOnlyList<ServiceOrder>> GetAllAsync(
         ServiceStatus? status,
+        Guid? customerId,
         CancellationToken cancellationToken = default);
 
     void Add(ServiceOrder serviceOrder);
