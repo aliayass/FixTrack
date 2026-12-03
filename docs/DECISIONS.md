@@ -245,3 +245,18 @@ Bu belge projede alınan önemli gereksinim ve mimari kararlarını kısaca kayd
 - **Neden:** Yaygın ve test edilmiş bir kütüphane güvenlik hatası riskini azaltır. Access token'larımız şifreli olduğu için istemcinin okuyabileceği bilgi id_token'da olmalı. `sessionStorage`, sekme kapanınca silinen ve yenilemede oturumu koruyan makul bir denge.
 - **Sınır / risk:** `sessionStorage`, sayfada XSS açığı olursa JavaScript tarafından okunabilir; kullanıcı girdilerinin güvenli gösterilmesi (React'in varsayılan kaçışlaması) bu yüzden önemlidir. Geliştirme modundaki `StrictMode` nedeniyle token yenileme isteği iki kez gidebilir; production build'de görülmez.
 - **Nerede:** `frontend/src/auth` (`oidcConfig.ts`, `OidcAuthProvider.tsx`, `AuthContext.ts`, `RequireAuth.tsx`), `frontend/src/pages/CallbackPage.tsx`, `AuthorizationController` (`CreateIdentityAsync`, `Logout`), `Program.cs` (`email` scope, end session endpoint), `OpenIddictClientSeeder`.
+
+### K-35: Frontend'de tek API katmanı (`apiFetch`) ve Türkçe hata eşlemesi
+
+- **Karar:** Tüm API çağrıları `src/api/http.ts` içindeki `apiFetch`'ten geçer: API adresi ve `Authorization: Bearer` eklenir, JSON hazırlanır/çözülür, başarısız cevaplar (ProblemDetails) `ApiError`'a (status, mesaj, alan hataları, title, traceId) çevrilir, ağ hatası `status 0` olur. 401'de katman yalnızca kayıtlı bir handler'ı çağırır (`setUnauthorizedHandler`); yeniden girişe yönlendirmeyi oturum yöneticisi (`OidcAuthProvider`) yapar. Access token, React dışından okunabilmesi için kütüphanenin `sessionStorage`'daki kaydından alınır. Backend'in İngilizce ProblemDetails başlıkları `errors.ts`'te Türkçe mesajlara çevrilir; 500'lerde kullanıcıya `traceId` gösterilir.
+- **Alternatifler:** (1) Her API fonksiyonunda `fetch`'i ayrı yazmak: token, hata çözümleme ve 401 davranışı 20 yerde tekrar eder. (2) Axios gibi bir kütüphane: interceptor'lar sağlar ama bu ihtiyaç için `fetch` üzerine ince bir katman yeterli. (3) Backend'de mesajları Türkçe üretmek: API'nin dili istemcinin diline bağlanır; çeviri arayüzün işi.
+- **Neden:** Backend'deki merkezi hata yönetiminin (K-23) karşılığı: hata formatı tek yerde yorumlanır, sayfalar sadece `errorMessage`/`fieldErrors` kullanır. Katman React'i bilmediği için test edilebilir ve yeniden kullanılabilir kalır.
+- **Nerede:** `frontend/src/api/http.ts`, `frontend/src/api/errors.ts`, `frontend/src/auth/OidcAuthProvider.tsx`, `frontend/src/api/customers.ts`.
+
+### K-36: Giriş formu kimlik sunucusunda kalır; tasarımı frontend'e uyarlanır
+
+- **Karar:** Login formu React'e taşınmadı. API'deki Razor sayfası (`/Account/Login`) React'teki giriş ekranıyla aynı tasarıma getirildi (renkler, IBM Plex yazı tipleri, yerleşim, sistem temasına göre açık/koyu). Sayfa yalnızca kendine ait düz CSS kullanır; form mantığı (`Login.cshtml.cs`) değişmedi.
+- **Alternatifler:** (1) React'te form + password grant: OAuth 2.1'de kaldırıldı; şifre SPA'nın JavaScript'inden geçer, PKCE ve tek oturum avantajı kaybolur. (2) React formundan API login'ine cross-origin POST: cookie, CSRF ve SameSite sorunları; kimlik sunucusunun arayüzünü SPA'da yeniden yazmak. (3) API'ye Tailwind build'i eklemek: tek sayfa için Node ve ek build adımı.
+- **Neden:** OIDC'de şifreyi yalnızca kimlik sunucusu görür. Kullanıcı açısından iki ekran aynı ürün gibi görünür, güvenlik modeli değişmez.
+- **Sınır:** React'teki elle seçilen tema (açık/koyu) bu sayfaya taşınmaz (farklı origin, ayrı localStorage); sayfa sistem temasını izler.
+- **Nerede:** `backend/src/FixTrack.API/Pages/Account/Login.cshtml`.

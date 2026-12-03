@@ -113,7 +113,7 @@ Aşağıdaki özellikler ürünün hedeflenen davranışlarını gösterir. Tama
 
 - **oidc-client-ts / react-oidc-context** – OIDC giriş (Authorization Code + PKCE).
 
-Giriş gerçek; ekran verileri henüz örnek (mock) veridir. Ayrıntılar: [Frontend](#frontend).
+Giriş ve müşteri ekranları gerçek API'ye bağlı; servis ve personel ekranları henüz örnek (mock) veriyle çalışır. Ayrıntılar: [Frontend](#frontend).
 
 ## Mimari
 
@@ -431,7 +431,9 @@ Bu komut named volume içindeki PostgreSQL verisini korur. **`docker compose dow
 
 ## Frontend
 
-React arayüzü `frontend/` klasöründedir. **Giriş gerçektir** (OIDC Authorization Code + PKCE, `oidc-client-ts`); ekranlardaki veriler ise henüz `src/mocks/data.ts` içindeki örnek veridir ve API'ye bağlanma adımları sürüyor (ROADMAP → 5c).
+React arayüzü `frontend/` klasöründedir. **Giriş gerçektir** (OIDC Authorization Code + PKCE, `oidc-client-ts`) ve **müşteri ekranları gerçek API'ye bağlıdır**. Servis ve personel ekranları henüz `src/mocks/data.ts` içindeki örnek veriyle çalışır (ROADMAP → 5c.5). Geçiş döneminde müşteri kartındaki servis geçmişi boş görünür ve cihaz kabul formu gerçek müşteriyi mock serviste bulamayabilir.
+
+Tüm API çağrıları `src/api/http.ts` içindeki `apiFetch` fonksiyonundan geçer: API adresini ve access token'ı ekler, ProblemDetails hatalarını `ApiError`'a çevirir, 401'de yeniden girişe yönlendirir. Backend'in İngilizce hata başlıkları `src/api/errors.ts` içinde Türkçe mesajlara çevrilir.
 
 ### Çalıştırma
 
@@ -443,7 +445,7 @@ npm install
 npm run dev
 ```
 
-Uygulama `http://localhost:5173` adresinde açılır. "Giriş yap" FixTrack'in (API'nin) giriş sayfasına yönlendirir; girişten sonra `/callback` üzerinden uygulamaya dönülür. API adresi `frontend/.env.development` dosyasındaki `VITE_API_URL` ile verilir (Docker ile: `http://localhost:8080`).
+Uygulama `http://localhost:5173` adresinde açılır. "Giriş yap" FixTrack'in (API'nin) giriş sayfasına yönlendirir (bu sayfa React ekranıyla aynı tasarımdadır; şifre yalnızca API'ye gönderilir, bkz. K-36); girişten sonra `/callback` üzerinden uygulamaya dönülür. API adresi `frontend/.env.development` dosyasındaki `VITE_API_URL` ile verilir (Docker ile: `http://localhost:8080`).
 
 Diğer komutlar: `npm run build` (tip kontrolü + production build), `npm run lint`.
 
@@ -479,7 +481,7 @@ Durum geçiş kuralları `src/lib/status.ts` içindeki `allowedTransitions`'ta, 
 
 ### API entegrasyonunda değişecek yerler
 
-- `src/api/*.ts`: Fonksiyon imzaları aynı kalır, içleri `fetch` çağrısına döner.
+- `src/api/serviceOrders.ts`, `src/api/staff.ts`: Fonksiyon imzaları aynı kalır, içleri `apiFetch` çağrısına döner (`customers.ts` bağlandı).
 - `src/mocks/`: Entegrasyon bitince silinir.
 
 Hazır olanlar:
