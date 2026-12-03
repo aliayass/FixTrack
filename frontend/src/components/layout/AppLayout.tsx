@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import type { Role } from '../../types'
 import { useAuth } from '../../auth/AuthContext'
 import { roleLabels } from '../../lib/status'
@@ -57,7 +57,6 @@ function UserBlock({ onLogout }: { onLogout: () => void }) {
 export function AppLayout() {
   const [mobileOpen, setMobileOpen] = useState(false)
   const location = useLocation()
-  const navigate = useNavigate()
   const { logout } = useAuth()
   const items = useVisibleNav()
 
@@ -76,8 +75,8 @@ export function AppLayout() {
   }, [])
 
   function handleLogout() {
-    logout()
-    navigate('/login')
+    // Tarayıcı API'nin /connect/logout adresine gider, oradan /login'e döner.
+    void logout()
   }
 
   return (

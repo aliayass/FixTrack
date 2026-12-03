@@ -2,8 +2,7 @@ import { createContext, useContext } from 'react'
 import type { Role } from '../types'
 
 // Uygulamanın geri kalanı yalnızca bu arayüzü bilir.
-// Entegrasyonda MockAuthProvider yerine OIDC (react-oidc-context) tabanlı bir provider
-// aynı değerleri sağlayacak: user bilgisi id_token'dan (sub, name, role) okunacak.
+// OidcAuthProvider bu değerleri OIDC oturumundan (id_token: sub, name, email, role) üretir.
 export interface CurrentUser {
   userId: string
   name: string
@@ -13,8 +12,11 @@ export interface CurrentUser {
 
 export interface AuthState {
   user: CurrentUser | null
-  login: (role: Role) => Promise<void>
-  logout: () => void
+  // Sayfa açılırken kayıtlı oturum okunuyor veya login dönüşü işleniyor.
+  isLoading: boolean
+  // FixTrack giriş sayfasına yönlendirir; girişten sonra returnTo adresine dönülür.
+  login: (returnTo?: string) => Promise<void>
+  logout: () => Promise<void>
   hasRole: (...roles: Role[]) => boolean
 }
 

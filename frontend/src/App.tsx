@@ -1,9 +1,10 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
-import { MockAuthProvider } from './auth/MockAuthProvider'
+import { OidcAuthProvider } from './auth/OidcAuthProvider'
 import { RequireAuth, RequireRole } from './auth/RequireAuth'
 import { AppLayout } from './components/layout/AppLayout'
 import { ToastProvider } from './components/ui/ToastProvider'
 import { LoginPage } from './pages/LoginPage'
+import { CallbackPage } from './pages/CallbackPage'
 import { DashboardPage } from './pages/DashboardPage'
 import { CustomersPage } from './pages/customers/CustomersPage'
 import { CustomerDetailPage } from './pages/customers/CustomerDetailPage'
@@ -16,11 +17,12 @@ import { NotFoundPage } from './pages/NotFoundPage'
 
 export default function App() {
   return (
-    <MockAuthProvider>
+    <OidcAuthProvider>
       <ToastProvider>
         <BrowserRouter>
           <Routes>
             <Route path="/login" element={<LoginPage />} />
+            <Route path="/callback" element={<CallbackPage />} />
 
             <Route element={<RequireAuth />}>
               <Route element={<AppLayout />}>
@@ -48,6 +50,6 @@ export default function App() {
           </Routes>
         </BrowserRouter>
       </ToastProvider>
-    </MockAuthProvider>
+    </OidcAuthProvider>
   )
 }
