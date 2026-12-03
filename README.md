@@ -4,7 +4,7 @@
 
 **FixTrack**, teknik servis ve onarım süreçlerini takip etmek için geliştirilen bir web uygulamasıdır. Projenin amacı; müşteri ve cihaz kayıtlarını, servis emirlerini, teknisyen atamalarını ve servis durum geçmişini tek bir sistem üzerinden yönetebilen, katmanlı mimariye sahip ve ileride genişletilebilecek bir uygulama ortaya çıkarmaktır.
 
-Proje şu anda geliştirme aşamasındadır. Katmanlı backend altyapısı, Customer CRUD API'si, OAuth 2.0 tabanlı kimlik doğrulama ve rol bazlı yetkilendirme, personel kullanıcısı yönetimi ile servis emri oluşturma, listeleme, detay, durum değiştirme, teknisyene atama ve teknisyenin kendi iş listesi tamamlanmıştır. Tüm hata cevapları ProblemDetails formatında döner. Domain kuralları unit testlerle, endpoint'ler gerçek PostgreSQL üzerinde çalışan integration testleriyle doğrulanır. Her PR'da GitHub Actions ile build ve tüm testler otomatik çalışır. Sıradaki adım API'nin Docker imajı ve docker-compose'dur.
+Proje şu anda geliştirme aşamasındadır. Katmanlı backend altyapısı, Customer CRUD API'si, OAuth 2.0 tabanlı kimlik doğrulama ve rol bazlı yetkilendirme, personel kullanıcısı yönetimi ile servis emri oluşturma, listeleme, detay, durum değiştirme, teknisyene atama ve teknisyenin kendi iş listesi tamamlanmıştır. Tüm hata cevapları ProblemDetails formatında döner. Domain kuralları unit testlerle, endpoint'ler gerçek PostgreSQL üzerinde çalışan integration testleriyle doğrulanır. Her PR'da GitHub Actions ile build ve tüm testler otomatik çalışır. API ve PostgreSQL `docker compose up` ile tek komutla ayağa kalkar. Sıradaki adım React frontend'dir.
 
 ## İçindekiler
 
@@ -303,6 +303,8 @@ Bu bölüm, repodaki mevcut geliştirme durumunu özetler.
 - [x] İlk Git commit'i oluşturuldu.
 - [x] GitHub repository bağlantısı hazırlandı.
 - [x] GitHub Actions CI: her PR'da ve `main`'e her push'ta build, unit ve integration testleri temiz bir Linux ortamında çalışır (`.github/workflows/ci.yml`).
+- [x] API için multi-stage Dockerfile (root olmayan kullanıcı, katman önbelleği).
+- [x] `docker compose up` ile API + PostgreSQL; Development'ta migration ve seed başlangıçta otomatik.
 - [x] İlk solution build işlemi başarıyla tamamlandı.
 
 ## Geliştirme Yol Haritası
@@ -313,51 +315,55 @@ Projede alınan mimari ve gereksinim kararları, gerekçeleri ve uygulandıklar�
 
 ## Yerel Geliştirme Ortamı
 
-### Gereksinimler
+İki çalıştırma yolu vardır:
 
-- .NET 10 SDK
-- Docker Desktop ve Docker Compose
-- Git
-- Visual Studio 2026 veya .NET CLI destekleyen bir IDE
+| Yol | Ne zaman? | Gereksinim |
+|---|---|---|
+| **A. Docker ile tek komut** | Projeyi denemek, demo | Sadece Docker Desktop |
+| **B. `dotnet run`** | Kod geliştirmek, debug | .NET 10 SDK + Docker (PostgreSQL için) |
 
-### 1. Repoyu klonlama
+### Ortak: repoyu klonlama ve `.env`
 
 ```bash
 git clone https://github.com/aliayass/FixTrack.git
 cd FixTrack
 ```
 
-### 2. PostgreSQL ortam değişkenlerini hazırlama
+Kökteki `.env.example` dosyasını `.env` adıyla kopyala ve değerleri doldur:
 
-Proje kök dizininde `.env` adında bir dosya oluştur. Bu dosya Git'e eklenmemelidir.
-
-Örnek içerik:
-
-```env
-POSTGRES_DB=fixtrack
-POSTGRES_USER=fixtrack_user
-POSTGRES_PASSWORD=CHANGE_ME_TO_A_LOCAL_SECRET
+```powershell
+Copy-Item .env.example .env
 ```
 
-`POSTGRES_PASSWORD` için kendine ait güçlü bir yerel parola belirle. Gerçek parola, token veya başka bir gizli değeri README'ye ya da Git deposuna yazma.
+| Değişken | Açıklama |
+|---|---|
+| `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` | Yerel PostgreSQL bilgileri |
+| `BOOTSTRAP_ADMIN_EMAIL`, `BOOTSTRAP_ADMIN_PASSWORD` | Docker ile çalıştırmada ilk Admin hesabı (en az 8 karakter, büyük/küçük harf ve rakam) |
 
-### 3. PostgreSQL'i başlatma
+`.env` Git'e eklenmez. Gerçek parolaları README'ye veya Git deposuna yazma.
 
-Proje kök dizininde:
+### A. Docker ile tek komut (API + PostgreSQL)
 
-```bash
-docker compose up -d
+```powershell
+docker compose up --build
 ```
 
-Container durumunu kontrol etmek için:
+- PostgreSQL hazır olunca API başlar; migration'lar, roller, ilk Admin ve Postman client'ı otomatik oluşturulur.
+- API: `http://localhost:8080`, Swagger: `http://localhost:8080/swagger`
+- Postman'de Auth URL ve Token URL olarak `http://localhost:8080/connect/authorize` ve `http://localhost:8080/connect/token` kullanılır; giriş `.env`'deki Admin bilgileriyle yapılır.
+- Durdurmak: `Ctrl+C`, ardından `docker compose down` (veri korunur).
 
-```bash
-docker compose ps
+> Bu yapılandırma **yerel geliştirme ve demo** içindir: konteyner Development ortamında ve HTTP üzerinden çalışır. Production için uygun değildir (bkz. [DECISIONS.md](docs/DECISIONS.md) K-28).
+
+### B. `dotnet run` ile geliştirme
+
+#### 1. Sadece PostgreSQL'i başlatma
+
+```powershell
+docker compose up -d postgres
 ```
 
-PostgreSQL container'ı Docker Compose health check ile hazır olana kadar beklenmelidir.
-
-### 4. API için User Secrets ayarlama
+#### 2. API için User Secrets ayarlama
 
 Projede `UserSecretsId` zaten tanımlıysa yeniden `user-secrets init` çalıştırmana gerek yoktur. Yeni bir projede bu kimlik henüz tanımlı değilse şu komutla oluşturabilirsin:
 
@@ -373,17 +379,11 @@ dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Host=localhost;Po
 
 `YOUR_LOCAL_PASSWORD` yerine kendi yerel parolanı yaz. Bu komuta gerçek parolanı bir README veya Git dosyasına ekleme.
 
-### 5. Migration'ları uygulama
+İlk Admin hesabı için `BootstrapAdmin:Email` ve `BootstrapAdmin:Password` değerlerini de aynı şekilde User Secrets'a ekle.
 
-Repo kök dizinindeyken:
+#### 3. API'yi çalıştırma
 
-```powershell
-dotnet ef database update --project .\backend\src\FixTrack.Infrastructure\FixTrack.Infrastructure.csproj --startup-project .\backend\src\FixTrack.API\FixTrack.API.csproj
-```
-
-Bu komut mevcut migration'ları PostgreSQL veritabanına uygular.
-
-### 6. API'yi çalıştırma
+Development ortamında migration'lar API başlarken otomatik uygulanır; ayrıca `dotnet ef database update` çalıştırmak gerekmez.
 
 ```powershell
 dotnet run --project .\backend\src\FixTrack.API\FixTrack.API.csproj
@@ -437,14 +437,14 @@ FixTrack, OAuth 2.0 / OpenID Connect için **OpenIddict**, kullanıcı ve rol y�
 | Grant type | Authorization Code (With PKCE) |
 | Authorize using browser | İşaretli |
 | Callback URL | Postman tarafından otomatik doldurulur (`https://oauth.pstmn.io/v1/callback`) |
-| Auth URL | `https://localhost:7157/connect/authorize` |
-| Access Token URL | `https://localhost:7157/connect/token` |
+| Auth URL | `https://localhost:7157/connect/authorize` (Docker ile: `http://localhost:8080/connect/authorize`) |
+| Access Token URL | `https://localhost:7157/connect/token` (Docker ile: `http://localhost:8080/connect/token`) |
 | Client ID | `fixtrack-postman` |
 | Client Secret | Boş (public client) |
 | Client Authentication | Send client credentials in body |
 | Scope | `openid profile roles offline_access` |
 
-Başlangıç Admin hesabı, User Secrets'taki `BootstrapAdmin:Email` ve `BootstrapAdmin:Password` değerleriyle Development ortamında otomatik oluşturulur.
+Başlangıç Admin hesabı Development ortamında otomatik oluşturulur: `dotnet run` ile User Secrets'taki `BootstrapAdmin:Email` / `BootstrapAdmin:Password`, Docker ile `.env`'deki `BOOTSTRAP_ADMIN_EMAIL` / `BOOTSTRAP_ADMIN_PASSWORD` değerleri kullanılır.
 
 ### Roller ve Customer API yetkileri
 

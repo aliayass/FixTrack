@@ -188,3 +188,16 @@ Bu belge projede alınan önemli gereksinim ve mimari kararlarını kısaca kayd
 - **Alternatifler:** Azure DevOps, Jenkins vb.: ek hesap/sunucu gerektirir; repo zaten GitHub'da.
 - **Neden:** "Benim makinemde çalışıyor" sorununu ve testlerin çalıştırılmasının unutulmasını önler; kırık kod `main`'e girmeden PR ekranında görünür. Tek bir YAML dosyasıyla anında fayda sağlar.
 - **Nerede:** `.github/workflows/ci.yml`; README'deki CI rozeti.
+
+### K-27: Multi-stage Dockerfile, root olmayan kullanıcı
+
+- **Karar:** API imajı iki aşamada oluşturulur: SDK imajında restore + publish, sadece ASP.NET runtime imajında çalıştırma. Önce `.csproj`'lar kopyalanıp restore edilir, sonra kaynak kod. Uygulama imajdaki `app` kullanıcısıyla (root değil) çalışır. Testler imaja girmez.
+- **Neden:** Son imaj küçük (~370 MB; SDK'lı imaj 1 GB'ın üzerinde) ve derleme araçları içermez. Kod değiştiğinde paket katmanı önbellekten gelir. Konteyner ele geçirilse bile yetkiler kısıtlı kalır.
+- **Nerede:** `backend/Dockerfile`, `backend/.dockerignore`.
+
+### K-28: docker-compose yerel geliştirme/demo içindir
+
+- **Karar:** `docker compose up` API'yi PostgreSQL ile birlikte **Development** ortamında çalıştırır. Development'ta: (1) migration'lar uygulama başlarken otomatik uygulanır, (2) OpenIddict'in HTTPS zorunluluğu kapatılır (konteyner HTTP). Gizli değerler kökteki `.env`'den ortam değişkeni olarak verilir; değişkenlerin listesi `.env.example`'da.
+- **Alternatifler:** (1) Konteynere geliştirme sertifikası bağlayıp HTTPS açmak: sertifika dışa aktarma ve şifre yönetimi gerektirir, yerel demo için fazla karmaşık. (2) Migration'ları ayrı bir konteyner/komutla uygulamak: production için doğru yol, yerel kullanım için ek adım.
+- **Sınır:** Production'da başlangıçta migration yapılmaz (birden fazla örnek aynı anda şemayı değiştirmeye çalışabilir; şema değişikliği kontrollü bir adım olmalı) ve token'lar asla HTTP üzerinden taşınmaz. Her iki davranış da `IsDevelopment()` ile sınırlandırılmıştır. Konteynerde Data Protection anahtarları ve OpenIddict geliştirme sertifikaları kalıcı değildir; konteyner yeniden oluşturulunca oturumlar ve token'lar geçersiz olur.
+- **Nerede:** `docker-compose.yml`, `.env.example`, `Program.cs` (`MigrateAsync`, `DisableTransportSecurityRequirement`).
