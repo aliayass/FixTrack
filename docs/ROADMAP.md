@@ -25,7 +25,8 @@ Bu belge FixTrack'in geliştirme sırasını ve her özellikte izlenen çalışm
 | Integration testleri | ✅ |
 | CI: GitHub Actions (her PR'da build + test) | ✅ |
 | API için Dockerfile ve docker-compose | ✅ |
-| React frontend | ⏳ Sıradaki |
+| React frontend: statik tasarım (mock veri) | ✅ |
+| React frontend: API entegrasyonu | ⏳ Sıradaki |
 
 ---
 
@@ -121,10 +122,29 @@ CI, anında fayda sağladığı (her PR'da 52 test) için Docker'dan önce yapı
 
 ### Faz 5: React frontend
 
-- [ ] Login
-- [ ] Müşteri listesi ve formları
-- [ ] Servis listesi, detay ve durum güncelleme
-- [ ] Role göre menü ve ekranlar
+**5a. Statik tasarım (mock veri)**: `frontend/`
+
+- [x] Vite + React + TypeScript + Tailwind kurulumu
+- [x] Login ekranı (mock, rol seçerek)
+- [x] Müşteri listesi ve formları
+- [x] Servis listesi, detay, cihaz kabul formu
+- [x] Durum değiştirme, teknisyen atama, Tezgâhım, personel ekranları
+- [x] Role göre menü ve ekranlar
+
+**5b. API entegrasyonu**
+
+- [ ] Backend: SPA için OpenIddict client + CORS
+- [ ] Login: OIDC Authorization Code + PKCE (`MockAuthProvider` yerine)
+- [ ] `src/api/*` fonksiyonlarını mevcut endpoint'lere bağlama (müşteri, servis, durum, atama, `/my`, personel)
+- [ ] 401/403/400/409 ProblemDetails cevaplarının arayüzde gösterilmesi
+- [ ] Frontend ile backend arasındaki farkların giderilmesi (README → Frontend)
+
+**5c. Tasarımda olup backend'de olmayanlar** (ihtiyaca göre ayrı fazlar)
+
+- [ ] Müşterinin servis geçmişi (`?customerId=` filtresi)
+- [ ] Teşhis ve fiyat teklifi
+- [ ] Müşteri onayı
+- [ ] Personel düzenleme, aktif/pasif
 
 ### Faz 6: Portfolio
 

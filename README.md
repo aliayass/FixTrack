@@ -4,7 +4,7 @@
 
 **FixTrack**, teknik servis ve onarım süreçlerini takip etmek için geliştirilen bir web uygulamasıdır. Projenin amacı; müşteri ve cihaz kayıtlarını, servis emirlerini, teknisyen atamalarını ve servis durum geçmişini tek bir sistem üzerinden yönetebilen, katmanlı mimariye sahip ve ileride genişletilebilecek bir uygulama ortaya çıkarmaktır.
 
-Proje şu anda geliştirme aşamasındadır. Katmanlı backend altyapısı, Customer CRUD API'si, OAuth 2.0 tabanlı kimlik doğrulama ve rol bazlı yetkilendirme, personel kullanıcısı yönetimi ile servis emri oluşturma, listeleme, detay, durum değiştirme, teknisyene atama ve teknisyenin kendi iş listesi tamamlanmıştır. Tüm hata cevapları ProblemDetails formatında döner. Domain kuralları unit testlerle, endpoint'ler gerçek PostgreSQL üzerinde çalışan integration testleriyle doğrulanır. Her PR'da GitHub Actions ile build ve tüm testler otomatik çalışır. API ve PostgreSQL `docker compose up` ile tek komutla ayağa kalkar. Sıradaki adım React frontend'dir.
+Proje şu anda geliştirme aşamasındadır. Katmanlı backend altyapısı, Customer CRUD API'si, OAuth 2.0 tabanlı kimlik doğrulama ve rol bazlı yetkilendirme, personel kullanıcısı yönetimi ile servis emri oluşturma, listeleme, detay, durum değiştirme, teknisyene atama ve teknisyenin kendi iş listesi tamamlanmıştır. Tüm hata cevapları ProblemDetails formatında döner. Domain kuralları unit testlerle, endpoint'ler gerçek PostgreSQL üzerinde çalışan integration testleriyle doğrulanır. Her PR'da GitHub Actions ile build ve tüm testler otomatik çalışır. API ve PostgreSQL `docker compose up` ile tek komutla ayağa kalkar. React frontend'in statik tasarımı (örnek veriyle) hazırdır; sıradaki adım frontend'in API'ye bağlanmasıdır.
 
 ## İçindekiler
 
@@ -17,6 +17,7 @@ Proje şu anda geliştirme aşamasındadır. Katmanlı backend altyapısı, Cust
 - [Geliştirme Yol Haritası](#geliştirme-yol-haritası)
 - [Yerel Geliştirme Ortamı](#yerel-geliştirme-ortamı)
 - [Veritabanı ve Migration İşlemleri](#veritabanı-ve-migration-işlemleri)
+- [Frontend](#frontend)
 - [Kimlik Doğrulama](#kimlik-doğrulama)
 - [Güvenlik ve Yapılandırma](#güvenlik-ve-yapılandırma)
 - [Test ve Derleme](#test-ve-derleme)
@@ -103,13 +104,14 @@ Aşağıdaki özellikler ürünün hedeflenen davranışlarını gösterir. Tama
 - **Visual Studio** – Geliştirme ortamı.
 - **Git ve GitHub** – Sürüm kontrolü ve kaynak kod yönetimi.
 
-### Planlanan frontend
+### Frontend
 
-- React
-- TypeScript
-- Vite
+- **React 19 + TypeScript** – Arayüz.
+- **Vite** – Geliştirme sunucusu ve build.
+- **Tailwind CSS 4** – Stil (açık/koyu tema, atölye/iş emri görsel dili, IBM Plex yazı tipleri).
+- **React Router** – Sayfa yönlendirme.
 
-Frontend henüz oluşturulmamıştır.
+Frontend şu an örnek (mock) veriyle çalışır; API'ye henüz bağlı değildir. Ayrıntılar: [Frontend](#frontend).
 
 ## Mimari
 
@@ -186,14 +188,22 @@ FixTrack/
 │   │           ├── Migrations/
 │   │           └── Repositories/
 │   └── tests/
-│       └── FixTrack.Tests/
-├── docs/
+│       ├── FixTrack.Tests/              # Unit testler
+│       └── FixTrack.IntegrationTests/   # Integration testler
+├── frontend/
+│   └── src/
+│       ├── api/          # API fonksiyonları (şimdilik mock)
+│       ├── auth/         # Oturum (şimdilik mock)
+│       ├── components/
+│       ├── mocks/        # Örnek veri
+│       └── pages/
+├── docs/                 # ROADMAP.md, DECISIONS.md
+├── .github/workflows/    # CI
 ├── docker-compose.yml
+├── .env.example
 ├── .gitignore
 └── README.md
 ```
-
-`frontend/` klasörü yol haritasındadır; henüz oluşturulmamıştır.
 
 ## Şu Ana Kadar Yapılanlar
 
@@ -414,6 +424,63 @@ docker compose down
 ```
 
 Bu komut named volume içindeki PostgreSQL verisini korur. **`docker compose down -v` komutu volume'u ve içindeki verileri siler.** Geliştirme verilerini kaybetmek istemiyorsanız `-v` kullanmayın.
+
+## Frontend
+
+React arayüzü `frontend/` klasöründedir. Şu an **statik tasarım** aşamasındadır: ekranlar backend'e bağlanmadan `src/mocks/data.ts` içindeki örnek veriyle çalışır. Oluşturma, düzenleme ve silme işlemleri sadece tarayıcı belleğinde yapılır; sayfa yenilenince veri sıfırlanır.
+
+### Çalıştırma
+
+Gereksinim: Node.js 20+. Komutlar `frontend` klasörünün içinden çalıştırılır:
+
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+Uygulama `http://localhost:5173` adresinde açılır. Giriş ekranında Yönetici, Resepsiyon veya Teknisyen rolü seçilerek menü ve yetkilerin role göre nasıl değiştiği denenebilir.
+
+Diğer komutlar: `npm run build` (tip kontrolü + production build), `npm run lint`.
+
+### Ekranlar ve backend karşılıkları
+
+| Ekran | Roller | Backend |
+|---|---|---|
+| Giriş | Herkes | Mock (rol seçerek) → OIDC + PKCE ile değişecek |
+| Atölye panosu: durum sütunları, askı etiketleri, gün sayacı | Herkes | Var |
+| Servis defteri: liste, durum filtresi, arama | Herkes | Var |
+| Cihaz kabul formu (canlı fiş önizleme) | Admin, Resepsiyon | Var |
+| İş emri detayı: süreç çizgisi, tutanak, servis defteri | Herkes | Var |
+| Durum değiştirme + teslim kontrol listesi | Herkes (Teknisyen: kendi işi) | Var |
+| Teknisyen atama | Admin, Resepsiyon | Var |
+| Tezgâhım: teknisyenin kendi işleri | Teknisyen | Var (`GET /my`) |
+| Müşteriler: liste, arama, ekle/düzenle/sil | Herkes görür; düzenleme Admin, Resepsiyon; silme Admin | Var |
+| Personel: hesap açma, rol | Admin | Var (oluşturma, listeleme) |
+| Müşteri kartı: servis geçmişi | Herkes | **Yok** (`?customerId=` filtresi) |
+| Teşhis ve fiyat teklifi | Admin, Teknisyen | **Yok** |
+| Müşteri kararı (onay/red) | Admin, Resepsiyon | **Yok** |
+| Personel düzenleme, aktif/pasif | Admin | **Yok** |
+
+### Frontend'in beklediği API ile backend arasındaki farklar
+
+Mock tasarım backend'in bir kısmı henüz yokken hazırlandı. Entegrasyonda şu farklar ele alınacak:
+
+| Frontend | Backend (bugün) | Yapılacak |
+|---|---|---|
+| `GET /api/serviceorders/mine` | `GET /api/ServiceOrders/my` | Frontend adresi `/my` olarak güncellenir |
+| `GET /api/serviceorders?customerId=` | Yok | Backend'e filtre eklenir |
+| `PUT /api/serviceorders/{id}/diagnosis`, `/approval` | Yok | Backend fazı olarak planlanır |
+| Teknisyen atama sadece Admin | Admin ve Receptionist | Frontend yetkisi backend'e (K-18) uyarlanır |
+
+Durum geçiş kuralları `src/lib/status.ts` içindeki `allowedTransitions`'ta, backend'deki `ServiceOrder.AllowedTransitions` ile aynı tutulur.
+
+### API entegrasyonunda değişecek yerler
+
+- `src/api/*.ts`: Fonksiyon imzaları aynı kalır, içleri `fetch` çağrısına döner.
+- `src/auth/MockAuthProvider.tsx`: OIDC Authorization Code + PKCE ile çalışan bir provider ile değiştirilir.
+- `src/mocks/`: Entegrasyon bitince silinir.
+- Backend: SPA için ayrı bir OpenIddict client (redirect `http://localhost:5173/callback`) ve CORS ayarı.
 
 ## Kimlik Doğrulama
 
