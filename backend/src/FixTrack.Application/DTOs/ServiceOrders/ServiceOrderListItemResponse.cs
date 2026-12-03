@@ -17,4 +17,7 @@ public class ServiceOrderListItemResponse
     public string Status { get; set; } = string.Empty;
 
     public DateTime ReceivedAt { get; set; }
+
+    /// <summary>Aktif teknisyen; atanmamışsa null.</summary>
+    public AssignedTechnicianResponse? AssignedTechnician { get; set; }
 }

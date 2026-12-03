@@ -15,17 +15,20 @@ public class ServiceOrderService : IServiceOrderService
     private readonly ICustomerRepository _customerRepository;
     private readonly ILogger<ServiceOrderService> _logger;
     private readonly IUserRoleService _userRoleService;
+    private readonly IUserDirectory _userDirectory;
 
     public ServiceOrderService(
         IServiceOrderRepository serviceOrderRepository,
         ICustomerRepository customerRepository,
         ILogger<ServiceOrderService> logger,
-        IUserRoleService userRoleService)
+        IUserRoleService userRoleService,
+        IUserDirectory userDirectory)
     {
         _serviceOrderRepository = serviceOrderRepository;
         _customerRepository = customerRepository;
         _logger = logger;
         _userRoleService = userRoleService;
+        _userDirectory = userDirectory;
     }
 
     public async Task<ServiceOrderResponse?> CreateAsync(
@@ -60,7 +63,7 @@ public class ServiceOrderService : IServiceOrderService
             PhysicalCondition = request.PhysicalCondition,
             CustomerComplaint = request.CustomerComplaint,
             ReceivedAccessories = request.ReceivedAccessories
-            };
+        };
 
         // 4. İlk durum geçmişi kaydı.
         serviceOrder.StatusHistories.Add(new ServiceStatusHistory
@@ -83,7 +86,7 @@ public class ServiceOrderService : IServiceOrderService
             serviceOrder.ServiceNumber,
             serviceOrder.CustomerId);
 
-        return MapToResponse(serviceOrder);
+        return await ToResponseAsync(serviceOrder, cancellationToken);
     }
 
     public async Task<ServiceOrderResponse?> GetByIdAsync(
@@ -103,7 +106,7 @@ public class ServiceOrderService : IServiceOrderService
             return null;
         }
 
-        return MapToResponse(serviceOrder);
+        return await ToResponseAsync(serviceOrder, cancellationToken);
     }
 
     public async Task<IReadOnlyList<ServiceOrderListItemResponse>> GetAllAsync(
@@ -114,9 +117,7 @@ public class ServiceOrderService : IServiceOrderService
             status,
             cancellationToken);
 
-        return serviceOrders
-            .Select(MapToListItem)
-            .ToList();
+        return await ToListItemsAsync(serviceOrders, cancellationToken);
     }
 
     public async Task<IReadOnlyList<ServiceOrderListItemResponse>> GetActiveByTechnicianAsync(
@@ -127,17 +128,15 @@ public class ServiceOrderService : IServiceOrderService
             technicianId,
             cancellationToken);
 
-        return serviceOrders
-            .Select(MapToListItem)
-            .ToList();
+        return await ToListItemsAsync(serviceOrders, cancellationToken);
     }
 
     public async Task<ServiceOrderResponse?> ChangeStatusAsync(
-    Guid serviceOrderId,
-    ChangeServiceStatusRequest request,
-    Guid changedByUserId,
-    bool canChangeAnyServiceOrder,
-    CancellationToken cancellationToken = default)
+        Guid serviceOrderId,
+        ChangeServiceStatusRequest request,
+        Guid changedByUserId,
+        bool canChangeAnyServiceOrder,
+        CancellationToken cancellationToken = default)
     {
         var serviceOrder = await _serviceOrderRepository.GetByIdAsync(
             serviceOrderId,
@@ -169,7 +168,7 @@ public class ServiceOrderService : IServiceOrderService
             serviceOrder.Status,
             changedByUserId);
 
-        return MapToResponse(serviceOrder);
+        return await ToResponseAsync(serviceOrder, cancellationToken);
     }
 
     private static string GenerateServiceNumber()
@@ -213,10 +212,71 @@ public class ServiceOrderService : IServiceOrderService
             technicianId,
             assignedByUserId);
 
-        return MapToResponse(serviceOrder);
+        return await ToResponseAsync(serviceOrder, cancellationToken);
     }
 
-    private static ServiceOrderResponse MapToResponse(ServiceOrder serviceOrder)
+    private async Task<ServiceOrderResponse> ToResponseAsync(
+        ServiceOrder serviceOrder,
+        CancellationToken cancellationToken)
+    {
+        var technicianNames = await GetTechnicianNamesAsync([serviceOrder], cancellationToken);
+
+        return MapToResponse(serviceOrder, technicianNames);
+    }
+
+    private async Task<IReadOnlyList<ServiceOrderListItemResponse>> ToListItemsAsync(
+        IReadOnlyList<ServiceOrder> serviceOrders,
+        CancellationToken cancellationToken)
+    {
+        // Listedeki tüm aktif teknisyenlerin adları tek sorguda alınır (N+1 yok).
+        var technicianNames = await GetTechnicianNamesAsync(serviceOrders, cancellationToken);
+
+        return serviceOrders
+            .Select(serviceOrder => MapToListItem(serviceOrder, technicianNames))
+            .ToList();
+    }
+
+    private async Task<IReadOnlyDictionary<Guid, string>> GetTechnicianNamesAsync(
+        IEnumerable<ServiceOrder> serviceOrders,
+        CancellationToken cancellationToken)
+    {
+        var technicianIds = serviceOrders
+            .Select(serviceOrder => serviceOrder.GetActiveAssignment()?.TechnicianId)
+            .OfType<Guid>()
+            .Distinct()
+            .ToList();
+
+        if (technicianIds.Count == 0)
+        {
+            // Atanmış teknisyen yoksa veritabanına gitmeye gerek yok.
+            return new Dictionary<Guid, string>();
+        }
+
+        return await _userDirectory.GetFullNamesAsync(technicianIds, cancellationToken);
+    }
+
+    private static AssignedTechnicianResponse? MapAssignedTechnician(
+        ServiceOrder serviceOrder,
+        IReadOnlyDictionary<Guid, string> technicianNames)
+    {
+        var activeAssignment = serviceOrder.GetActiveAssignment();
+
+        if (activeAssignment is null)
+        {
+            return null;
+        }
+
+        return new AssignedTechnicianResponse
+        {
+            TechnicianId = activeAssignment.TechnicianId,
+            FullName = technicianNames.GetValueOrDefault(activeAssignment.TechnicianId, string.Empty),
+            AssignedAt = activeAssignment.AssignedAt
+        };
+    }
+
+    private static ServiceOrderResponse MapToResponse(
+        ServiceOrder serviceOrder,
+        IReadOnlyDictionary<Guid, string> technicianNames)
     {
         return new ServiceOrderResponse
         {
@@ -235,7 +295,7 @@ public class ServiceOrderService : IServiceOrderService
             Status = serviceOrder.Status.ToString(),
             ReceivedAt = serviceOrder.ReceivedAt,
             CreatedByUserId = serviceOrder.CreatedByUserId,
-            AssignedTechnicianId = serviceOrder.GetActiveAssignment()?.TechnicianId,
+            AssignedTechnician = MapAssignedTechnician(serviceOrder, technicianNames),
             StatusHistories = serviceOrder.StatusHistories
                 .Select(h => new ServiceStatusHistoryResponse
                 {
@@ -249,7 +309,9 @@ public class ServiceOrderService : IServiceOrderService
         };
     }
 
-    private static ServiceOrderListItemResponse MapToListItem(ServiceOrder serviceOrder)
+    private static ServiceOrderListItemResponse MapToListItem(
+        ServiceOrder serviceOrder,
+        IReadOnlyDictionary<Guid, string> technicianNames)
     {
         return new ServiceOrderListItemResponse
         {
@@ -260,7 +322,8 @@ public class ServiceOrderService : IServiceOrderService
             Brand = serviceOrder.Brand,
             Model = serviceOrder.Model,
             Status = serviceOrder.Status.ToString(),
-            ReceivedAt = serviceOrder.ReceivedAt
+            ReceivedAt = serviceOrder.ReceivedAt,
+            AssignedTechnician = MapAssignedTechnician(serviceOrder, technicianNames)
         };
     }
 }
