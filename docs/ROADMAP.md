@@ -161,7 +161,8 @@ Frontend'in temel ekranlarının ihtiyaç duyduğu ama backend'de olmayan verile
 
 - [x] Gerçekçi demo verisi (Development'ta boş veritabanına `DemoDataSeeder`; ekran görüntüleri ve demo için)
 - [x] README: kısa tanıtım, mimari ve akış diyagramları (Mermaid), hızlı başlangıç; ayrıntılar `docs/DEVELOPMENT.md`'ye taşındı
-- [ ] Ekran görüntüleri (`docs/screenshots/`) ve demo GIF'i
+- [x] Ekran görüntüleri (`docs/screenshots/`)
+- [ ] *(İsteğe bağlı)* Demo GIF'i
 - [ ] CV maddeleri ve mülakat anlatımı (DECISIONS.md'den)
 - [ ] *(İsteğe bağlı)* Canlı demo: gerçek HTTPS, kalıcı OpenIddict sertifikaları, production migration stratejisi ve barındırma seçimi gerektirir; alternatif olarak demo videosu
 

@@ -8,11 +8,11 @@ ASP.NET Core (.NET 10) ile Clean Architecture, OpenIddict ile OAuth 2.0 / OpenID
 
 ## Ekran Görüntüleri
 
-| Atölye panosu | İş emri detayı |
+| Atölye panosu | Atölye panosu (koyu tema) |
 |---|---|
-| ![Atölye panosu](docs/screenshots/dashboard.png) | ![İş emri detayı](docs/screenshots/service-order-detail.png) |
-| **Tezgâhım (teknisyen)** | **Giriş** |
-| ![Tezgâhım](docs/screenshots/my-services.png) | ![Giriş sayfası](docs/screenshots/login.png) |
+| ![Atölye panosu](docs/screenshots/dashboard.png) | ![Atölye panosu, koyu tema](docs/screenshots/dashboard-dark.png) |
+| **İş emri detayı (resepsiyon)** | **Tezgâhım (teknisyen)** |
+| ![İş emri detayı](docs/screenshots/service-order-detail.png) | ![Tezgâhım](docs/screenshots/my-services.png) |
 
 ## Ne Yapar?
 
