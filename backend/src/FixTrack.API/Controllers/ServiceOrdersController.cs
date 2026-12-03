@@ -27,6 +27,7 @@ public class ServiceOrdersController : ControllerBase
     [HttpGet]
     public async Task<ActionResult<IReadOnlyList<ServiceOrderListItemResponse>>> GetAll(
         [FromQuery] ServiceStatus? status,
+        [FromQuery] Guid? customerId,
         CancellationToken cancellationToken)
     {
         if (status.HasValue && !Enum.IsDefined(status.Value))
@@ -35,8 +36,11 @@ public class ServiceOrdersController : ControllerBase
             return ValidationProblem(ModelState);
         }
 
+        // Geçersiz GUID (ör. ?customerId=abc) model binding'de yakalanır, otomatik 400 döner.
+        // Olmayan müşteri ID'si filtre olduğu için 404 değil boş liste döner.
         var serviceOrders = await _serviceOrderService.GetAllAsync(
             status,
+            customerId,
             cancellationToken);
 
         return Ok(serviceOrders);
