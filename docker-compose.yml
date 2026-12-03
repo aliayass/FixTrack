@@ -34,6 +34,7 @@ services:
       ConnectionStrings__DefaultConnection: "Host=postgres;Port=5432;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}"
       BootstrapAdmin__Email: ${BOOTSTRAP_ADMIN_EMAIL}
       BootstrapAdmin__Password: ${BOOTSTRAP_ADMIN_PASSWORD}
+      DemoData__StaffPassword: ${DEMO_STAFF_PASSWORD}
 
     ports:
       - "8080:8080"

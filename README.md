@@ -405,6 +405,23 @@ dotnet run --project .\backend\src\FixTrack.API\FixTrack.API.csproj
 
 API'nin yerel adresi kullanılan launch profile'a göre terminalde gösterilir. Development ortamında Swagger UI `/swagger` adresinden açılır. Customer endpoint'leri Bearer token gerektirir; token almak için [Kimlik Doğrulama](#kimlik-doğrulama) bölümüne bakın.
 
+### Demo verisi
+
+Development ortamında veritabanı **boşsa** API ilk açılışta gerçekçi bir demo verisi oluşturur (`DemoDataSeeder`):
+
+| Veri | İçerik |
+|---|---|
+| Personel | 2 resepsiyonist (Ayşe Kaya, Murat Demir), 3 teknisyen (Emre Aksoy, Burcu Tan, pasif: Okan Demirci) |
+| Müşteriler | 12 müşteri |
+| Servis kayıtları | 18 kayıt; her durumdan örnek, geçmiş tarihli servis defteri, atama ve yeniden atama geçmişi |
+
+Demo personel `ad.soyad@fixtrack.local` e-postalarıyla giriş yapar (ör. `ayse.kaya@fixtrack.local`). Ortak şifre koda yazılmaz, yapılandırmadan okunur; ayarlanmamışsa demo verisi oluşturulmaz:
+
+- Docker ile: `.env` → `DEMO_STAFF_PASSWORD`
+- `dotnet run` ile: `dotnet user-secrets set "DemoData:StaffPassword" "<şifre>" --project .\backend\src\FixTrack.API\FixTrack.API.csproj`
+
+Şifre Identity kurallarına uymalıdır (en az 8 karakter, büyük/küçük harf, rakam). Mevcut veri varken seeder hiçbir şey yapmaz; demo verisini yeniden oluşturmak için geliştirme veritabanını sıfırlamak gerekir (`docker compose down -v`, **tüm yerel veriyi siler**).
+
 ## Veritabanı ve Migration İşlemleri
 
 `AppDbContext`, Infrastructure katmanında bulunur. Entity eşleştirmeleri `Persistence/Configurations` altında ayrı sınıflarla tanımlanır ve assembly üzerinden yüklenir.
