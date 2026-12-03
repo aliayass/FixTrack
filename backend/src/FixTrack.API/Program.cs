@@ -18,6 +18,21 @@ builder.Services.AddControllers()
     .AddJsonOptions(options =>
         options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter(allowIntegerValues: false)));
 
+// CORS: tarayıcıdaki React uygulamasının API'ye erişebilmesi için.
+// İzin verilen origin'ler yapılandırmadan okunur (Development: http://localhost:5173).
+// Ayar yoksa (Testing, Production) hiçbir origin'e izin verilmez.
+var allowedOrigins = builder.Configuration
+    .GetSection("Cors:AllowedOrigins")
+    .Get<string[]>() ?? [];
+
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("Frontend", policy =>
+        policy.WithOrigins(allowedOrigins)
+            .AllowAnyHeader()
+            .AllowAnyMethod());
+});
+
 // Hata yönetimi: tüm hata cevapları ProblemDetails formatında
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<ApiExceptionHandler>();
@@ -186,6 +201,10 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+// Kimlik doğrulamadan önce: tarayıcının preflight (OPTIONS) isteği token taşımaz,
+// CORS bu isteği yetkilendirmeye gelmeden cevaplamalı.
+app.UseCors("Frontend");
 
 app.UseAuthentication();
 
