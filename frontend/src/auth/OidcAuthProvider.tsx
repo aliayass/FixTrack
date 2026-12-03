@@ -7,6 +7,7 @@ import { AuthProvider as OidcProvider, useAuth as useOidc } from 'react-oidc-con
 import type { User } from 'oidc-client-ts'
 import type { Role } from '../types'
 import { setMockCurrentUser } from '../mocks/session'
+import { setUnauthorizedHandler } from '../api/http'
 import { AuthContext, type AuthState, type CurrentUser } from './AuthContext'
 import { oidcConfig } from './oidcConfig'
 
@@ -47,6 +48,17 @@ function AuthBridge({ children }: { children: ReactNode }) {
   useEffect(() => {
     setMockCurrentUser(user?.userId ?? null)
   }, [user])
+
+  // API 401 dönerse (token iptal edilmiş, kullanıcı pasifleştirilmiş...) yeniden girişe gönder;
+  // girişten sonra kullanıcı bulunduğu sayfaya döner.
+  useEffect(() => {
+    setUnauthorizedHandler(() => {
+      void signinRedirect({
+        state: { returnTo: window.location.pathname + window.location.search },
+      })
+    })
+    return () => setUnauthorizedHandler(null)
+  }, [signinRedirect])
 
   const login = useCallback(
     (returnTo?: string) => signinRedirect({ state: { returnTo: returnTo ?? '/' } }),
