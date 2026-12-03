@@ -23,7 +23,9 @@ Bu belge FixTrack'in geliştirme sırasını ve her özellikte izlenen çalışm
 | Merkezi hata yönetimi (ProblemDetails) | ✅ |
 | Customer API'nin gözden geçirilmesi | ✅ |
 | Integration testleri | ✅ |
-| Docker ve CI | ⏳ Sıradaki |
+| CI: GitHub Actions (her PR'da build + test) | ✅ |
+| API için Dockerfile ve docker-compose | ✅ |
+| React frontend | ⏳ Sıradaki |
 
 ---
 
@@ -111,9 +113,11 @@ Hedef yüzde yüz coverage değil; en önemli kuralların korunmasıdır.
 
 ### Faz 4: Docker ve CI
 
-- [ ] API için Dockerfile
-- [ ] API + PostgreSQL için docker-compose
-- [ ] GitHub Actions: her PR'da build + test
+CI, anında fayda sağladığı (her PR'da 52 test) için Docker'dan önce yapıldı.
+
+- [x] GitHub Actions: her PR'da ve main'e her push'ta build + unit + integration test
+- [x] API için Dockerfile
+- [x] API + PostgreSQL için docker-compose
 
 ### Faz 5: React frontend
 
