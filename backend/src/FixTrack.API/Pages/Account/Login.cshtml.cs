@@ -59,6 +59,11 @@ public class LoginModel : PageModel
             ErrorMessage =
                 "Hesabınız çok fazla başarısız giriş nedeniyle geçici olarak kilitlendi.";
         }
+        else if (result.IsNotAllowed)
+        {
+            // ActiveUserConfirmation: hesap pasif.
+            ErrorMessage = "Hesabınız pasif durumda. Yöneticinize başvurun.";
+        }
         else
         {
             ErrorMessage = "E-posta adresi veya şifre hatalı.";

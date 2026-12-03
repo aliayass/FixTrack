@@ -79,8 +79,11 @@ builder.Services.AddOpenIddict()
         options.AddDevelopmentSigningCertificate();
 
         // ASP.NET Core entegrasyonu
+        // Token endpoint passthrough: token verilmeden/yenilenmeden önce kullanıcının hâlâ
+        // aktif olduğu ve güncel rolleri AuthorizationController.Exchange içinde kontrol edilir.
         var aspNetCore = options.UseAspNetCore()
-            .EnableAuthorizationEndpointPassthrough();
+            .EnableAuthorizationEndpointPassthrough()
+            .EnableTokenEndpointPassthrough();
 
         // Konteynerde HTTPS yok. HTTP'yi sadece Development'ta kabul et;
         // production'da token'lar asla HTTP üzerinden taşınmamalı.
@@ -102,6 +105,9 @@ builder.Services.AddIdentityCore<ApplicationUser>(options =>
 {
     // Kullanıcı ayarları
     options.User.RequireUniqueEmail = true;
+
+    // Giriş öncesi IUserConfirmation sorulur; ActiveUserConfirmation pasif kullanıcıyı reddeder.
+    options.SignIn.RequireConfirmedAccount = true;
 
     // Parola politikası
     options.Password.RequiredLength = 8;
@@ -144,6 +150,7 @@ builder.Services.AddScoped<ICustomerService, CustomerService>();
 builder.Services.AddScoped<IServiceOrderRepository, ServiceOrderRepository>();
 builder.Services.AddScoped<IServiceOrderService, ServiceOrderService>();
 builder.Services.AddScoped<IUserRoleService, UserRoleService>();
+builder.Services.AddScoped<IUserConfirmation<ApplicationUser>, ActiveUserConfirmation>();
 
 var app = builder.Build();
 
