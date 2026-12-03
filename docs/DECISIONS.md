@@ -223,3 +223,10 @@ Bu belge projede alınan önemli gereksinim ve mimari kararlarını kısaca kayd
 - **Neden:** Katman kuralı korunur, N+1 sorgu oluşmaz, ad her zaman güncel gelir.
 - **Kapsam dışı:** Atama geçmişinin (`assignments`) listelenmesi; frontend'de opsiyonel, gerekince eklenir.
 - **Nerede:** `IUserDirectory`, `UserDirectory`, `AssignedTechnicianResponse`, `ServiceOrderService` (`ToResponseAsync`, `ToListItemsAsync`, `GetTechnicianNamesAsync`), `ServiceOrderRepository` (liste sorgularında aktif atama `Include`'u).
+
+### K-32: Müşteri servis geçmişi, mevcut listeye filtre olarak
+
+- **Karar:** Müşterinin servis geçmişi ayrı bir endpoint yerine mevcut listeye eklenen `?customerId=` filtresiyle alınır; `?status=` ile birlikte kullanılabilir. Olmayan müşteri ID'si 200 ve boş liste döner; geçersiz GUID formatı model binding'de 400 olur.
+- **Alternatifler:** `GET /api/Customers/{id}/service-orders` alt kaynağı: REST açısından geçerli, ama aynı sorgunun ikinci bir giriş noktası olurdu. Filtreler için ayrı bir parametre nesnesi (`ServiceOrderFilter`): iki filtre için gereksiz; filtre sayısı artarsa eklenir.
+- **Neden:** Filtre semantiği: koşula uyan kayıt yoksa sonuç boş listedir; 404 URL'deki kaynağın kendisi bulunamadığında kullanılır. `CustomerId` foreign key'i üzerinde EF'in oluşturduğu index olduğu için ek migration gerekmez.
+- **Nerede:** `ServiceOrderRepository.GetAllAsync`, `ServiceOrdersController.GetAll`.

@@ -257,7 +257,7 @@ Bu bölüm, repodaki mevcut geliştirme durumunu özetler.
 - [x] Servis emri `Received` durumuyla oluşturulur; ilk durum geçmişi aynı transaction'da kaydedilir.
 - [x] Servis numarası `SRV-{yyyyMMdd}-{6 karakter}` formatında üretilir.
 - [x] Oluşturan kullanıcı, access token'daki `sub` claim'inden alınır.
-- [x] Servis listesi en yeni kayıt önce döner; `?status=` ile durum filtresi uygulanabilir (geçersiz değer 400).
+- [x] Servis listesi en yeni kayıt önce döner; `?status=` (geçersiz değer 400) ve `?customerId=` (müşterinin servis geçmişi) filtreleri birlikte kullanılabilir.
 - [x] Servis detayı müşteri bilgisi ve durum geçmişiyle birlikte döner (`Include`).
 - [x] Durum geçiş kuralları `ServiceOrder` entity'sinde tanımlandı; `Status` yalnızca `ChangeStatus` metoduyla değişir ve her geçiş geçmişe yazılır.
 - [x] Kurala aykırı geçiş `409 Conflict` döner; `Delivered` olunca `DeliveredAt` doldurulur.
@@ -459,7 +459,7 @@ Diğer komutlar: `npm run build` (tip kontrolü + production build), `npm run li
 | Tezgâhım: teknisyenin kendi işleri | Teknisyen | Var (`GET /my`) |
 | Müşteriler: liste, arama, ekle/düzenle/sil | Herkes görür; düzenleme Admin, Resepsiyon; silme Admin | Var |
 | Personel: hesap açma, rol, düzenleme, aktif/pasif | Admin | Var |
-| Müşteri kartı: servis geçmişi | Herkes | **Yok** (`?customerId=` filtresi) |
+| Müşteri kartı: servis geçmişi | Herkes | Var (`?customerId=`) |
 | Teşhis ve fiyat teklifi | Admin, Teknisyen | **Yok** |
 | Müşteri kararı (onay/red) | Admin, Resepsiyon | **Yok** |
 
@@ -470,7 +470,6 @@ Mock tasarım backend'in bir kısmı henüz yokken hazırlandı. Entegrasyonda �
 | Frontend | Backend (bugün) | Yapılacak |
 |---|---|---|
 | `GET /api/serviceorders/mine` | `GET /api/ServiceOrders/my` | Frontend adresi `/my` olarak güncellenir |
-| `GET /api/serviceorders?customerId=` | Yok | Backend'e filtre eklenir |
 | `PUT /api/serviceorders/{id}/diagnosis`, `/approval` | Yok | Backend fazı olarak planlanır |
 | Teknisyen atama sadece Admin | Admin ve Receptionist | Frontend yetkisi backend'e (K-18) uyarlanır |
 
