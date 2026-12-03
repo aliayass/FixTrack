@@ -139,8 +139,8 @@ Frontend'in temel ekranlarının ihtiyaç duyduğu ama backend'de olmayan verile
 | # | İş | Durum |
 |---|---|---|
 | 5b.1 | Personel ad soyad + aktif/pasif; personel güncelleme; pasif kullanıcı login olamaz ve iş atanamaz | ✅ |
-| 5b.2 | Servis listesi ve detayında atanan teknisyen (ID + ad) | ⏳ |
-| 5b.3 | Servis listesine `?customerId=` filtresi (müşteri kartı) | |
+| 5b.2 | Servis listesi ve detayında atanan teknisyen (ID + ad) | ✅ |
+| 5b.3 | Servis listesine `?customerId=` filtresi (müşteri kartı) | ⏳ |
 
 **5c. Frontend ↔ API entegrasyonu** (kullanıcı yazar, Claude anlatır)
 

@@ -215,3 +215,11 @@ Bu belge projede alınan önemli gereksinim ve mimari kararlarını kısaca kayd
 - **Alternatifler:** (1) Kontrolü sadece login sayfasına koymak: açık cookie oturumu ve 14 günlük refresh token ile pasif kullanıcı token almaya devam ederdi. (2) Her API isteğinde kullanıcıyı veritabanından okumak: her istekte ek sorgu; 15 dakikalık gecikme bu proje için kabul edilebilir.
 - **Sınır:** Zaten verilmiş bir access token süresi dolana kadar (en fazla 15 dakika) geçerli kalır. Rol değişikliği de en geç bir sonraki token yenilemede etkili olur.
 - **Nerede:** `ActiveUserConfirmation`, `Program.cs` (`RequireConfirmedAccount`, `EnableTokenEndpointPassthrough`), `AuthorizationController` (`Authorize`, `Exchange`, `CreateIdentityAsync`), `Login.cshtml.cs`.
+
+### K-31: Teknisyen adları Identity'den toplu okunur (`IUserDirectory`)
+
+- **Karar:** Servis kayıtlarında sadece teknisyen ID'si tutulur; ad soyad cevap hazırlanırken Application'daki `IUserDirectory` ile Identity'den okunur. Bir listedeki tüm aktif teknisyen ID'leri toplanır ve adlar **tek sorguda** (`WHERE Id IN (...)`) alınır. Atanmış teknisyen yoksa sorgu atılmaz. `ServiceOrderResponse.AssignedTechnicianId` alanı, frontend'in beklediği `AssignedTechnician { TechnicianId, FullName, AssignedAt }` nesnesiyle değiştirildi ve liste DTO'suna da eklendi.
+- **Alternatifler:** (1) `ServiceOrderAssignment`'tan `ApplicationUser`'a navigation: Domain, Infrastructure'daki Identity sınıfını göremez. (2) Repository'de Identity tablosuyla JOIN yapıp doğrudan DTO üretmek: K-02'deki "repository entity döner" desenini bozar. (3) Adı atama kaydına kopyalamak: kullanıcı adını değiştirince eski kayıtlar güncelliğini yitirir.
+- **Neden:** Katman kuralı korunur, N+1 sorgu oluşmaz, ad her zaman güncel gelir.
+- **Kapsam dışı:** Atama geçmişinin (`assignments`) listelenmesi; frontend'de opsiyonel, gerekince eklenir.
+- **Nerede:** `IUserDirectory`, `UserDirectory`, `AssignedTechnicianResponse`, `ServiceOrderService` (`ToResponseAsync`, `ToListItemsAsync`, `GetTechnicianNamesAsync`), `ServiceOrderRepository` (liste sorgularında aktif atama `Include`'u).
