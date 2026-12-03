@@ -1,0 +1,266 @@
+@import "tailwindcss";
+
+/*
+  Görsel dil: teknik servis atölyesi.
+  - Zemin: sıcak kağıt tonu (iş emri fişi), koyu temada grafit tezgâh.
+  - Vurgu: iş güvenliği turuncusu.
+  - Üst bar: koyu "mürekkep" rengi, iki temada da aynı.
+  Renkler CSS değişkeni olarak tanımlanır; koyu temada sadece değişkenler değişir.
+*/
+:root {
+  --canvas: #efece5;
+  --surface: #faf8f4;
+  --surface-muted: #e7e3da;
+  --border: #d8d2c6;
+  --border-strong: #bdb5a6;
+  --fg: #1d1f22;
+  --muted: #5d5a53;
+  --subtle: #8a857b;
+  --brand: #d24a0f;
+  --brand-hover: #b23d0b;
+  --brand-soft: #f7e2d6;
+  --brand-fg: #ffffff;
+  --danger: #c0262d;
+  --danger-hover: #a11e24;
+  --danger-soft: #f8e1df;
+  --ring: rgb(210 74 15 / 0.3);
+  --ink: #1d1f22;
+  --ink-muted: #9b978f;
+  --ink-line: #34363a;
+  color-scheme: light;
+}
+
+/* Koyu tema: sistem tercihi (kullanıcı "açık" seçmediyse) veya elle seçilen "koyu" */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --canvas: #131416;
+    --surface: #1b1c1f;
+    --surface-muted: #24262a;
+    --border: #2f3136;
+    --border-strong: #42454b;
+    --fg: #ebe7df;
+    --muted: #aaa59b;
+    --subtle: #7a766e;
+    --brand: #ff7a3d;
+    --brand-hover: #ff9663;
+    --brand-soft: #3a2117;
+    --brand-fg: #131416;
+    --danger: #f2716f;
+    --danger-hover: #f69391;
+    --danger-soft: #3a1b1c;
+    --ring: rgb(255 122 61 / 0.35);
+    --ink: #0d0e10;
+    --ink-muted: #8d897f;
+    --ink-line: #26282c;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+    --canvas: #131416;
+    --surface: #1b1c1f;
+    --surface-muted: #24262a;
+    --border: #2f3136;
+    --border-strong: #42454b;
+    --fg: #ebe7df;
+    --muted: #aaa59b;
+    --subtle: #7a766e;
+    --brand: #ff7a3d;
+    --brand-hover: #ff9663;
+    --brand-soft: #3a2117;
+    --brand-fg: #131416;
+    --danger: #f2716f;
+    --danger-hover: #f69391;
+    --danger-soft: #3a1b1c;
+    --ring: rgb(255 122 61 / 0.35);
+    --ink: #0d0e10;
+    --ink-muted: #8d897f;
+    --ink-line: #26282c;
+    color-scheme: dark;
+}
+
+/* Tailwind'in dark: varyantı da aynı kurala uysun */
+@custom-variant dark {
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme="light"]) *) {
+      @slot;
+    }
+  }
+  &:where([data-theme="dark"], [data-theme="dark"] *) {
+    @slot;
+  }
+}
+
+/* Yazdırırken her zaman açık tema (kağıt) */
+@media print {
+  html:root:root {
+  --canvas: #efece5;
+  --surface: #faf8f4;
+  --surface-muted: #e7e3da;
+  --border: #d8d2c6;
+  --border-strong: #bdb5a6;
+  --fg: #1d1f22;
+  --muted: #5d5a53;
+  --subtle: #8a857b;
+  --brand: #d24a0f;
+  --brand-hover: #b23d0b;
+  --brand-soft: #f7e2d6;
+  --brand-fg: #ffffff;
+  --danger: #c0262d;
+  --danger-hover: #a11e24;
+  --danger-soft: #f8e1df;
+  --ring: rgb(210 74 15 / 0.3);
+  --ink: #1d1f22;
+  --ink-muted: #9b978f;
+  --ink-line: #34363a;
+  color-scheme: light;
+  }
+  body {
+    background: #fff !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  main {
+    padding: 0 !important;
+    max-width: none !important;
+    animation: none !important;
+  }
+  /* Seçilmeyen şablon basılmaz (bkz. lib/print.ts) */
+  html[data-print="tag"] .print-ticket,
+  html[data-print="ticket"] .print-tag {
+    display: none !important;
+  }
+}
+
+@page {
+  size: A5;
+  margin: 10mm;
+}
+
+@theme inline {
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --font-condensed: "IBM Plex Sans Condensed", "IBM Plex Sans", ui-sans-serif, sans-serif;
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-subtle: var(--subtle);
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-soft: var(--brand-soft);
+  --color-brand-fg: var(--brand-fg);
+  --color-danger: var(--danger);
+  --color-danger-hover: var(--danger-hover);
+  --color-danger-soft: var(--danger-soft);
+  --color-ring: var(--ring);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-line: var(--ink-line);
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    min-height: 100%;
+  }
+  body {
+    @apply bg-canvas text-fg font-sans antialiased;
+    font-feature-settings: "tnum" 1;
+  }
+  * {
+    @apply border-border;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-condensed;
+  }
+}
+
+/* Fiş delik/perfore kenarı: kart kenarında yarım daire çentikler */
+@utility ticket-notch {
+  position: relative;
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    width: 18px;
+    height: 18px;
+    margin-top: -9px;
+    border-radius: 9999px;
+    background: var(--canvas);
+    border: 1px solid var(--border);
+  }
+  &::before {
+    left: -10px;
+    clip-path: inset(0 0 0 50%);
+  }
+  &::after {
+    right: -10px;
+    clip-path: inset(0 50% 0 0);
+  }
+}
+
+/* İnce çizgili kağıt dokusu (form alanları ve fiş önizleme için) */
+@utility paper-lines {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 27px,
+    color-mix(in oklab, var(--border) 55%, transparent) 27px,
+    color-mix(in oklab, var(--border) 55%, transparent) 28px
+  );
+}
+
+/* Uyarı bandı (sarı-siyah yerine turuncu-mürekkep) */
+@utility hazard-stripe {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    var(--brand) 0,
+    var(--brand) 8px,
+    var(--ink) 8px,
+    var(--ink) 16px
+  );
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+@utility animate-fade-in {
+  animation: fade-in 140ms ease-out;
+}
+@utility animate-pop-in {
+  animation: rise-in 160ms ease-out;
+}
+
+/* Mühür basma: kaşe yukarıdan iner, hafif ezilir, yerine oturur */
+@keyframes stamp-in {
+  /* Eğim (rotate) sınıftan gelir; burada sadece ek hareket var */
+  0% { opacity: 0; transform: scale(1.9) rotate(-8deg); }
+  55% { opacity: 1; transform: scale(0.94) rotate(1deg); }
+  75% { transform: scale(1.03) rotate(-0.5deg); }
+  100% { opacity: 1; transform: none; }
+}
+@utility animate-stamp {
+  animation: stamp-in 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}
