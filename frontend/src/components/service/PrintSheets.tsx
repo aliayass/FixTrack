@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import type { ServiceOrderResponse } from '../../types'
 import { approvalMeta } from '../../lib/status'
-import { formatDate, formatMoney, formatStamp, userLabel } from '../../lib/format'
+import { formatDate, formatMoney, formatStamp, personName } from '../../lib/format'
 import { LogoMark } from '../layout/Logo'
 import { StatusBadge } from '../ui/StatusBadge'
 import { Barcode } from './Barcode'
@@ -56,7 +56,7 @@ export function PrintableTicket({ order }: { order: ServiceOrderResponse }) {
         </span>
         <span>
           <span className="text-subtle">Teslim alan: </span>
-          {userLabel(order.createdByUserId)}
+          {personName(order.createdByFullName)}
         </span>
         <StatusBadge status={order.status} size="md" />
       </div>
@@ -112,7 +112,7 @@ export function PrintableTicket({ order }: { order: ServiceOrderResponse }) {
       <div className="mt-8 grid grid-cols-2 gap-10 text-[8.5pt]">
         <div>
           <div className="border-b border-fg pb-6" />
-          <p className="mt-1 text-subtle">Teslim alan · {userLabel(order.createdByUserId)}</p>
+          <p className="mt-1 text-subtle">Teslim alan · {personName(order.createdByFullName)}</p>
         </div>
         <div>
           <div className="border-b border-fg pb-6" />

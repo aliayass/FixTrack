@@ -1,5 +1,3 @@
-import { staff } from '../mocks/data'
-
 const dateFormatter = new Intl.DateTimeFormat('tr-TR', { day: '2-digit', month: 'short', year: 'numeric' })
 const dateTimeFormatter = new Intl.DateTimeFormat('tr-TR', {
   day: '2-digit',
@@ -36,10 +34,10 @@ export function initials(fullName: string): string {
     .join('')
 }
 
-// API kullanıcı adını değil sadece id'yi döner (changedByUserId, createdByUserId).
-// Mock'ta isim gösteriyoruz; gerçek API'de bir kullanıcı endpoint'i yoksa kısa id gösterilir.
-export function userLabel(userId: string): string {
-  return staff.find((u) => u.userId === userId)?.fullName ?? `Kullanıcı ${userId.slice(0, 8)}`
+// API kişi adlarını (createdByFullName, changedByFullName, assignedTechnician.fullName) birlikte döner.
+// Ad tanımlanmamış eski hesaplarda boş gelir.
+export function personName(fullName: string | null | undefined): string {
+  return fullName?.trim() || 'Adı tanımsız personel'
 }
 
 export function trSearch(value: string): string {

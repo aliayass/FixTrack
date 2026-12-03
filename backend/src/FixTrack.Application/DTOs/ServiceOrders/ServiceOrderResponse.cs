@@ -30,6 +30,9 @@ public class ServiceOrderResponse
     public DateTime ReceivedAt { get; set; }
 
     public Guid CreatedByUserId { get; set; }
+
+    /// <summary>Kaydı açan personelin adı soyadı (bulunamazsa boş).</summary>
+    public string CreatedByFullName { get; set; } = string.Empty;
     
     /// <summary>Aktif teknisyen; atanmamışsa null.</summary>
     public AssignedTechnicianResponse? AssignedTechnician { get; set; }

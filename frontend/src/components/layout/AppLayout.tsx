@@ -1,3 +1,4 @@
+import { apiUrl } from '../../auth/oidcConfig'
 import { useEffect, useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import type { Role } from '../../types'
@@ -168,10 +169,13 @@ export function AppLayout() {
         <div className="border-t border-ink-line">
           <div className="mx-auto flex h-7 max-w-7xl items-center justify-between px-4 font-mono text-[10.5px] tracking-[0.12em] text-ink-muted uppercase sm:px-6 lg:px-8">
             <span>{formatLongDate()}</span>
-            <span className="flex items-center gap-1.5">
-              <span className="size-1.5 rounded-full bg-amber-400" />
-              Demo verisi
-            </span>
+            {/* Geliştirme ortamında hangi API'ye bağlı olunduğunu gösterir. */}
+            {import.meta.env.DEV && (
+              <span className="flex items-center gap-1.5">
+                <span className="size-1.5 rounded-full bg-emerald-400" />
+                Geliştirme · {apiUrl.replace(/^https?:\/\//, '')}
+              </span>
+            )}
           </div>
         </div>
       </header>

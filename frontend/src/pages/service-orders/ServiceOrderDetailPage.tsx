@@ -5,7 +5,7 @@ import { getServiceOrder } from '../../api/serviceOrders'
 import { useAuth } from '../../auth/AuthContext'
 import { useAsync } from '../../hooks/useAsync'
 import { agingThresholdDays, allowedTransitions, approvalMeta, statusMeta, transitionAction } from '../../lib/status'
-import { daysInShop, formatDate, formatMoney, formatStamp, initials, userLabel } from '../../lib/format'
+import { daysInShop, formatDate, formatMoney, formatStamp, initials, personName } from '../../lib/format'
 import { deviceIcon } from '../../lib/devices'
 import { Button } from '../../components/ui/Button'
 import { buttonClass } from '../../components/ui/buttonStyles'
@@ -42,6 +42,9 @@ function Row({ label, children, mono = false }: { label: string; children: React
     </div>
   )
 }
+
+// Teşhis/teklif ve müşteri onayı uçları backend'e eklenince true yapılır (ROADMAP: ihtiyaca göre).
+const diagnosisFeatureReady = false
 
 export function ServiceOrderDetailPage() {
   const { serviceOrderId = '' } = useParams()
@@ -94,9 +97,11 @@ function WorkOrder({ initial }: { initial: ServiceOrderResponse }) {
 
   // Yetki tasarımı (backend ile uyumlu olacak şekilde):
   //   durum değiştirme → tüm roller [VAR]; atama → Admin; teşhis → Admin, Technician; müşteri kararı → Admin, Receptionist
-  const canAssign = hasRole('Admin')
-  const canDiagnose = hasRole('Admin', 'Technician')
-  const canRecordApproval = hasRole('Admin', 'Receptionist')
+  // Backend kuralı (K-18): atamayı Admin ve Receptionist yapar.
+  const canAssign = hasRole('Admin', 'Receptionist')
+  // Teşhis/teklif ve müşteri onayı backend'de henüz yok: düğmeler kapalı, bölüm "Yakında".
+  const canDiagnose = diagnosisFeatureReady && hasRole('Admin', 'Technician')
+  const canRecordApproval = diagnosisFeatureReady && hasRole('Admin', 'Receptionist')
   const isMine = order.assignedTechnician?.technicianId === user?.userId
 
   const nextSteps = allowedTransitions[order.status].filter((s) => s !== 'Canceled')
@@ -284,8 +289,19 @@ function WorkOrder({ initial }: { initial: ServiceOrderResponse }) {
               </div>
             ) : (
               <p className="px-5 py-5 text-sm text-muted">
-                Henüz teşhis girilmedi.{' '}
-                {canDiagnose && !isClosed ? 'Teknisyen inceledikten sonra arıza ve tahmini maliyeti buraya yazar.' : ''}
+                {diagnosisFeatureReady ? (
+                  <>
+                    Henüz teşhis girilmedi.{' '}
+                    {canDiagnose && !isClosed ? 'Teknisyen inceledikten sonra arıza ve tahmini maliyeti buraya yazar.' : ''}
+                  </>
+                ) : (
+                  <>
+                    <span className="mr-2 inline-flex rounded-[3px] border border-border-strong px-1.5 py-px font-mono text-[10.5px] font-semibold tracking-wider text-subtle uppercase">
+                      Yakında
+                    </span>
+                    Teşhis, fiyat teklifi ve müşteri onayı bir sonraki sürümde eklenecek.
+                  </>
+                )}
               </p>
             )}
 
@@ -296,7 +312,7 @@ function WorkOrder({ initial }: { initial: ServiceOrderResponse }) {
                   <Row label="Teslim tarihi" mono>
                     {formatStamp(delivered.changedAt)}
                   </Row>
-                  <Row label="Teslim eden">{userLabel(delivered.changedByUserId)}</Row>
+                  <Row label="Teslim eden">{personName(delivered.changedByFullName)}</Row>
                   {delivered.note && <Row label="Not">{delivered.note}</Row>}
                 </dl>
               </>
@@ -306,7 +322,7 @@ function WorkOrder({ initial }: { initial: ServiceOrderResponse }) {
             <div className="mt-2 grid gap-6 border-t border-dashed px-5 pt-5 pb-6 sm:grid-cols-2">
               <div>
                 <p className="font-mono text-[10.5px] tracking-[0.14em] text-subtle uppercase">Teslim alan</p>
-                <p className="mt-6 border-b border-border-strong pb-1 text-sm font-medium">{userLabel(order.createdByUserId)}</p>
+                <p className="mt-6 border-b border-border-strong pb-1 text-sm font-medium">{personName(order.createdByFullName)}</p>
                 <p className="mt-1 font-mono text-[11px] text-subtle">{formatStamp(order.receivedAt)}</p>
               </div>
               <div>
@@ -349,7 +365,7 @@ function WorkOrder({ initial }: { initial: ServiceOrderResponse }) {
                     </span>
                     <div>
                       <p className="text-sm font-medium">Teknisyen atanmadı</p>
-                      <p className="text-xs text-muted">{canAssign ? 'Cihazı bir teknisyenin tezgâhına gönderin.' : 'Yönetici atama yapacak.'}</p>
+                      <p className="text-xs text-muted">{canAssign ? 'Cihazı bir teknisyenin tezgâhına gönderin.' : 'Yönetici veya resepsiyon atama yapacak.'}</p>
                     </div>
                   </div>
                 )}
@@ -382,7 +398,7 @@ function WorkOrder({ initial }: { initial: ServiceOrderResponse }) {
                         </time>
                       </div>
                       {entry.note && <p className="mt-0.5 text-[13px] leading-snug text-muted">{entry.note}</p>}
-                      <p className="mt-1 font-mono text-[11px] text-subtle">— {userLabel(entry.changedByUserId)}</p>
+                      <p className="mt-1 font-mono text-[11px] text-subtle">— {personName(entry.changedByFullName)}</p>
                     </div>
                   </li>
                 ))}

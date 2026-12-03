@@ -68,7 +68,7 @@ export function MyServicesPage() {
 
       {jobs && openCount === 0 && (
         <Card>
-          <EmptyState icon="wrench" title="Tezgâh boş" description="Size atanmış açık iş yok. Yönetici atama yaptığında burada görünecek." />
+          <EmptyState icon="wrench" title="Tezgâh boş" description="Size atanmış açık iş yok. Yönetici veya resepsiyon atama yaptığında burada görünecek." />
         </Card>
       )}
 

@@ -89,7 +89,7 @@ export function CustomersPage() {
 
         {loading && !customers ? (
           <PageLoader />
-        ) : filtered.length === 0 ? (
+        ) : error && !customers ? null : filtered.length === 0 ? (
           <EmptyState
             icon="users"
             title={query ? 'Sonuç bulunamadı' : 'Henüz müşteri yok'}

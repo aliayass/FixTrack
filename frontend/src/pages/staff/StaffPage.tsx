@@ -4,7 +4,7 @@ import { listStaff } from '../../api/staff'
 import { listServiceOrders } from '../../api/serviceOrders'
 import { useAsync } from '../../hooks/useAsync'
 import { openStatuses, roleLabels } from '../../lib/status'
-import { formatDate, initials } from '../../lib/format'
+import { initials, personName } from '../../lib/format'
 import { Button } from '../../components/ui/Button'
 import { Card, PageHeader } from '../../components/ui/Card'
 import { ErrorAlert } from '../../components/ui/EmptyState'
@@ -60,11 +60,11 @@ export function StaffPage() {
               <li key={member.userId} className={`flex flex-col gap-3 px-5 py-3.5 sm:flex-row sm:items-center ${member.isActive ? '' : 'opacity-55'}`}>
                 <div className="flex min-w-0 flex-1 items-center gap-3">
                   <span className="flex size-10 shrink-0 items-center justify-center rounded-[3px] border border-border-strong bg-surface-muted font-mono text-[11px] font-semibold text-muted">
-                    {initials(member.fullName)}
+                    {initials(personName(member.fullName))}
                   </span>
                   <span className="min-w-0">
                     <span className="flex items-center gap-2 text-sm font-semibold">
-                      {member.fullName}
+                      {personName(member.fullName)}
                       {!member.isActive && <span className="font-mono text-[10px] font-medium tracking-wider text-subtle uppercase">pasif</span>}
                     </span>
                     <span className="block truncate text-xs text-muted">{member.email}</span>
@@ -74,7 +74,6 @@ export function StaffPage() {
                   {member.role === 'Technician' && member.isActive && (
                     <span className="font-mono text-[11px] text-subtle">{openJobs(member.userId)} açık iş</span>
                   )}
-                  <span className="hidden font-mono text-[11px] text-subtle md:inline">{formatDate(member.createdAt)}</span>
                   <span
                     className={`inline-flex w-24 justify-center rounded-[3px] border px-1.5 py-px font-mono text-[10.5px] font-semibold tracking-wider uppercase ${roleTone[member.role]}`}
                   >
@@ -87,7 +86,7 @@ export function StaffPage() {
                       setFormOpen(true)
                     }}
                     className="rounded-[5px] p-2 text-subtle hover:bg-surface-muted hover:text-fg"
-                    aria-label={`${member.fullName} düzenle`}
+                    aria-label={`${personName(member.fullName)} düzenle`}
                   >
                     <Icon name="pencil" className="size-4" />
                   </button>
